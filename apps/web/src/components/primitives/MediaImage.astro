@@ -1,0 +1,34 @@
+---
+// An image from the CMS, in every size it was saved at. Renders nothing when
+// there's no image. Use this rather than an <img>.
+import { coverClasses, imageAttributes } from '../../lib/images'
+
+interface Props {
+	/** A Media field. */
+	media: unknown
+	/** How wide the image is on the page, as in HTML's `sizes`. */
+	sizes?: string
+	/** Fill the box the classes describe, cropping around the focal point. */
+	cover?: boolean
+	/** Load right away. For the image at the top of the page only. */
+	priority?: boolean
+	/** Replaces the image's own alt text. Empty when the text beside it says the same. */
+	alt?: string
+	class?: string
+}
+
+const { media, sizes, cover = false, priority = false, alt, class: className } = Astro.props
+const found = imageAttributes(media, sizes)
+// Merged here, because Astro writes an attribute twice when a spread and the tag
+// both set it, and browsers keep the first.
+const image = found && { ...found, alt: alt ?? found.alt }
+---
+
+{image && (
+	<img
+		{...image}
+		loading={priority ? undefined : 'lazy'}
+		fetchpriority={priority ? 'high' : undefined}
+		class:list={[cover && coverClasses(media), className]}
+	/>
+)}

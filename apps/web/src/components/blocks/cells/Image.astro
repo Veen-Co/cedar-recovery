@@ -1,0 +1,20 @@
+---
+import MediaImage from '../../primitives/MediaImage.astro'
+import { imageAttributes } from '../../../lib/images'
+
+interface Props {
+	image?: unknown
+	caption?: string | null
+	/** How wide the column is, from ContentLayout. */
+	sizes?: string
+}
+
+const { image, caption, sizes } = Astro.props
+---
+
+{imageAttributes(image) && (
+	<figure>
+		<MediaImage media={image} sizes={sizes} class="h-auto w-full rounded-lg" />
+		{caption && <figcaption class="mt-2 text-sm text-muted">{caption}</figcaption>}
+	</figure>
+)}

@@ -1,49 +1,85 @@
-import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterChangeHook } from 'payload'
+import type {
+  CollectionAfterChangeHook,
+  CollectionAfterDeleteHook,
+  GlobalAfterChangeHook,
+} from 'payload'
 
-// Fires apps/web's Vercel deploy hook so the static site rebuilds whenever
-// content is published. Known tradeoff: rapid successive edits fire
-// multiple rebuilds — acceptable for a low-traffic site, a debounce/queue
-// is a future refinement, not needed now.
-async function fireDeployHook() {
-  const url = process.env.DEPLOY_HOOK_URL
-  if (!url) {
-    console.log('[triggerDeploy] DEPLOY_HOOK_URL not set — skipping (expected in local dev).')
-    return
-  }
+import { requestRebuild } from '../lib/rebuild'
 
-  try {
-    await fetch(url, { method: 'POST' })
-    console.log('[triggerDeploy] Deploy hook fired.')
-  } catch (err) {
-    // Never fail the actual save/publish just because the deploy hook is
-    // unreachable.
-    console.error('[triggerDeploy] Failed to trigger deploy hook:', err)
-  }
-}
+// apps/web is static, so it only needs a rebuild when published content
+// changes. requestRebuild batches these (see lib/rebuild.ts).
 
-// Use on collections with drafts (Posts, Pages): only rebuild once a
-// document is actually published, not on every draft save.
-export const triggerDeployOnPublish: CollectionAfterChangeHook = async ({ doc }) => {
+// For collections with drafts (Posts, Pages). Draft saves don't rebuild.
+// Publishing does, and so does unpublishing, or the page would stay live.
+//
+// Both a draft save and an unpublish hand afterChange a draft, and previousDoc
+// is the latest draft rather than the live document, so neither tells them
+// apart. What does: a draft save leaves the live row alone, while an unpublish
+// rewrites it, so its updatedAt matches this save's.
+const wentLive = (doc: { updatedAt?: string | null }, live: object | null) =>
+  Boolean(doc.updatedAt) && (live as { updatedAt?: unknown } | null)?.updatedAt === doc.updatedAt
+
+export const triggerDeployOnPublish: CollectionAfterChangeHook = async ({
+  collection,
+  doc,
+  operation,
+  req,
+}) => {
   if (doc._status === 'published') {
-    await fireDeployHook()
+    await requestRebuild(req.payload)
+  } else if (operation === 'update') {
+    const live = await req.payload.findByID({
+      collection: collection.slug,
+      id: doc.id,
+      depth: 0,
+      draft: false,
+      overrideAccess: true,
+      req,
+      select: { updatedAt: true },
+    })
+    if (wentLive(doc, live)) await requestRebuild(req.payload)
   }
   return doc
 }
 
-// Use on collections without drafts (Categories): every save is already
-// "live", so every change should trigger a rebuild.
-export const triggerDeployAlways: CollectionAfterChangeHook = async ({ doc }) => {
-  await fireDeployHook()
+// For collections without drafts (Categories, Media), where every save is live.
+export const triggerDeployAlways: CollectionAfterChangeHook = async ({
+  collection,
+  doc,
+  operation,
+  req,
+}) => {
+  // A new upload isn't on any page yet. Using it means publishing a page.
+  if (!(operation === 'create' && collection.upload)) {
+    await requestRebuild(req.payload)
+  }
   return doc
 }
 
-export const triggerDeployAfterDelete: CollectionAfterDeleteHook = async () => {
-  await fireDeployHook()
+// Deleting a document that was never published doesn't change the site.
+export const triggerDeployAfterDelete: CollectionAfterDeleteHook = async ({ doc, req }) => {
+  if (doc?._status !== 'draft') await requestRebuild(req.payload)
 }
 
-export const triggerDeployGlobalOnPublish: GlobalAfterChangeHook = async ({ doc }) => {
+export const triggerDeployGlobalOnPublish: GlobalAfterChangeHook = async ({ doc, global, req }) => {
   if (doc._status === 'published') {
-    await fireDeployHook()
+    await requestRebuild(req.payload)
+  } else {
+    const live = await req.payload.findGlobal({
+      slug: global.slug,
+      depth: 0,
+      draft: false,
+      overrideAccess: true,
+      req,
+      select: { updatedAt: true },
+    })
+    if (wentLive(doc, live)) await requestRebuild(req.payload)
   }
+  return doc
+}
+
+// For globals without drafts (Header, Footer, Site Settings): every save is live.
+export const triggerDeployGlobalAlways: GlobalAfterChangeHook = async ({ doc, req }) => {
+  await requestRebuild(req.payload)
   return doc
 }

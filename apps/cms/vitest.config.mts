@@ -1,11 +1,16 @@
 import { defineConfig } from 'vitest/config'
-import react from '@vitejs/plugin-react'
-import tsconfigPaths from 'vite-tsconfig-paths'
 
 export default defineConfig({
-  plugins: [tsconfigPaths(), react()],
+  // Vite resolves tsconfig `paths` (@/*, @payload-config) itself.
+  resolve: { tsconfigPaths: true },
   test: {
-    environment: 'jsdom',
+    // These tests call Payload's local API directly, so they need Node, not a
+    // browser-like DOM. Add a separate config with jsdom if component tests
+    // ever need one.
+    environment: 'node',
+    // Every file shares one database, including the pending-rebuild flag, so
+    // files run one at a time rather than racing each other.
+    fileParallelism: false,
     setupFiles: ['./vitest.setup.ts'],
     include: ['tests/int/**/*.int.spec.ts'],
   },

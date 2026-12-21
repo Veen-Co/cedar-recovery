@@ -1,0 +1,24 @@
+# Local Postgres for development, migrations and tests, so none of that work
+# touches a real database. Start it with `pnpm db:up`. Uploads don't need a
+# service: without S3_BUCKET, the CMS writes them to apps/cms/media.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: cms
+    ports:
+      # Localhost only, and not 5432, so it can't clash with a Postgres
+      # already installed on the machine.
+      - '127.0.0.1:5434:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d cms']
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  postgres-data:

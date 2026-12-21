@@ -1,0 +1,128 @@
+---
+// A section header above one row of columns (apps/cms/src/blocks/ContentLayout.ts).
+// Columns stack on narrow screens and sit in one row from md up, never wrapping.
+import Container from '../primitives/Container.astro'
+import Image from './cells/Image.astro'
+import RichText from './cells/RichText.astro'
+import SectionHeader, { type SectionHeaderData } from './SectionHeader.astro'
+import { siteCellBlocks, type BlockComponent } from './site'
+import { cellSpans } from '../../lib/cellLayout'
+
+type Cell = { blockType: string; width?: string | null } & Record<string, unknown>
+
+interface Props {
+	header?: SectionHeaderData | null
+	cells?: Cell[] | null
+}
+
+const { header, cells } = Astro.props
+// Shared cell blocks by slug. Any other slug is a site's own (./site/index.ts).
+const shared: Record<string, BlockComponent> = { richText: RichText, image: Image }
+const spans = cellSpans((cells ?? []).map((cell) => cell.width))
+// How wide a column is, out of 24, so an image in it loads a size to match.
+const sizes = (span: number) =>
+	`(min-width: 72rem) ${span * 3}rem, (min-width: 48rem) ${Math.ceil((span / 24) * 100)}vw, 100vw`
+---
+
+<Container>
+	<SectionHeader header={header} class="mb-10" />
+	<div class="row flex flex-col gap-8">
+		{cells?.map((cell, index) => {
+			const Component = shared[cell.blockType] ?? siteCellBlocks[cell.blockType]
+			return (
+				<div class="cell" data-span={spans[index]}>
+					{Component && <Component sizes={sizes(spans[index])} {...cell} />}
+				</div>
+			)
+		})}
+	</div>
+</Container>
+
+<style>
+	/* A cell's share of the row is its flex-grow, as a fraction of the whole
+	   row: with flex-basis 0, flex-grow values that add up to less than 1 leave
+	   the rest of the row empty, so a lone 1/2 cell stays half width. Gaps come
+	   out of the row before it's shared. A stylesheet, not inline styles, so the
+	   CSP needs no exceptions. */
+	@media (width >= 48rem) {
+		.row {
+			flex-direction: row;
+		}
+		.cell {
+			flex: 0 1 0%;
+			min-width: 0;
+		}
+		.cell[data-span='1'] {
+			flex-grow: 0.0417;
+		}
+		.cell[data-span='2'] {
+			flex-grow: 0.0833;
+		}
+		.cell[data-span='3'] {
+			flex-grow: 0.125;
+		}
+		.cell[data-span='4'] {
+			flex-grow: 0.1667;
+		}
+		.cell[data-span='5'] {
+			flex-grow: 0.2083;
+		}
+		.cell[data-span='6'] {
+			flex-grow: 0.25;
+		}
+		.cell[data-span='7'] {
+			flex-grow: 0.2917;
+		}
+		.cell[data-span='8'] {
+			flex-grow: 0.3333;
+		}
+		.cell[data-span='9'] {
+			flex-grow: 0.375;
+		}
+		.cell[data-span='10'] {
+			flex-grow: 0.4167;
+		}
+		.cell[data-span='11'] {
+			flex-grow: 0.4583;
+		}
+		.cell[data-span='12'] {
+			flex-grow: 0.5;
+		}
+		.cell[data-span='13'] {
+			flex-grow: 0.5417;
+		}
+		.cell[data-span='14'] {
+			flex-grow: 0.5833;
+		}
+		.cell[data-span='15'] {
+			flex-grow: 0.625;
+		}
+		.cell[data-span='16'] {
+			flex-grow: 0.6667;
+		}
+		.cell[data-span='17'] {
+			flex-grow: 0.7083;
+		}
+		.cell[data-span='18'] {
+			flex-grow: 0.75;
+		}
+		.cell[data-span='19'] {
+			flex-grow: 0.7917;
+		}
+		.cell[data-span='20'] {
+			flex-grow: 0.8333;
+		}
+		.cell[data-span='21'] {
+			flex-grow: 0.875;
+		}
+		.cell[data-span='22'] {
+			flex-grow: 0.9167;
+		}
+		.cell[data-span='23'] {
+			flex-grow: 0.9583;
+		}
+		.cell[data-span='24'] {
+			flex-grow: 1;
+		}
+	}
+</style>

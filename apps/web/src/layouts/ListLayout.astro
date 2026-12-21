@@ -1,0 +1,32 @@
+---
+// A page that lists a collection: the hero, the cards, then any sections the
+// editor added. Its content is a global (apps/cms/src/globals/ListPages.ts).
+import type { ComponentProps } from 'astro/types'
+import Layout from './Layout.astro'
+import Hero from '../components/blocks/Hero.astro'
+import PageBlockRenderer from '../components/blocks/PageBlockRenderer.astro'
+import CardList from '../components/primitives/CardList.astro'
+import Container from '../components/primitives/Container.astro'
+import type { PostsPage } from 'types'
+
+interface Props {
+	/** The global. Empty until it's first published. */
+	page: Partial<Pick<PostsPage, 'title' | 'hero' | 'layout' | 'meta'>>
+	/** The title until then. */
+	fallbackTitle: string
+	cards: ComponentProps<typeof CardList>['cards']
+}
+
+const { page, fallbackTitle, cards } = Astro.props
+const title = page.title || fallbackTitle
+---
+
+<Layout title={title} meta={page.meta}>
+	<Hero hero={page.hero} title={title} />
+	<main class="pt-8 pb-16">
+		<Container>
+			<CardList cards={cards.map((card) => ({ ...card, as: 'h2' as const }))} />
+		</Container>
+	</main>
+	{page.layout && page.layout.length > 0 && <PageBlockRenderer blocks={page.layout} />}
+</Layout>

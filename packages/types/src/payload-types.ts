@@ -69,9 +69,18 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    documents: Document;
     categories: Category;
     posts: Post;
     pages: Page;
+    'utility-pages': UtilityPage;
+    projects: Project;
+    authors: Author;
+    faqs: Faq;
+    testimonials: Testimonial;
+    forms: Form;
+    'form-submissions': FormSubmission;
+    redirects: Redirect;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -81,9 +90,18 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    documents: DocumentsSelect<false> | DocumentsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
+    'utility-pages': UtilityPagesSelect<false> | UtilityPagesSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    authors: AuthorsSelect<false> | AuthorsSelect<true>;
+    faqs: FaqsSelect<false> | FaqsSelect<true>;
+    testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
+    forms: FormsSelect<false> | FormsSelect<true>;
+    'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
+    redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -95,9 +113,19 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     home: Home;
+    'posts-page': PostsPage;
+    'projects-page': ProjectsPage;
+    header: Header;
+    footer: Footer;
+    'site-settings': SiteSetting;
   };
   globalsSelect: {
     home: HomeSelect<false> | HomeSelect<true>;
+    'posts-page': PostsPageSelect<false> | PostsPageSelect<true>;
+    'projects-page': ProjectsPageSelect<false> | ProjectsPageSelect<true>;
+    header: HeaderSelect<false> | HeaderSelect<true>;
+    footer: FooterSelect<false> | FooterSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -133,6 +161,10 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: number;
+  /**
+   * Admins manage users and content. Editors manage and publish content. Contributors can only save drafts for someone else to publish.
+   */
+  role?: ('admin' | 'editor' | 'contributor') | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -160,6 +192,71 @@ export interface User {
 export interface Media {
   id: number;
   alt: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    small?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    medium?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    large?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    xlarge?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    og?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * PDFs to link to. Anyone with the link can open one, even before it’s used.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents".
+ */
+export interface Document {
+  id: number;
+  prefix?: string | null;
   _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -202,20 +299,70 @@ export interface Post {
   generateSlug?: boolean | null;
   slug: string;
   hero?: {
+    variant?: ('textOnly' | 'split' | 'photo' | 'none') | null;
+    surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+    eyebrow?: string | null;
     /**
-     * Which hero layout to render. Whether an image is required/optional/unused is a decision each variant makes on the frontend, not enforced here.
+     * Leave empty to use the title. Each line is a line of the heading. Select words and click the colored A to accent them.
      */
-    variant?: ('default' | 'minimal' | 'imageForward') | null;
-    heading?: string | null;
+    heading?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
     subheading?: string | null;
     image?: (number | null) | Media;
     cta?: {
-      label?: string | null;
+      type?: ('reference' | 'fixed' | 'custom') | null;
+      newTab?: boolean | null;
+      reference?:
+        | ({
+            relationTo: 'pages';
+            value: number | Page;
+          } | null)
+        | ({
+            relationTo: 'utility-pages';
+            value: number | UtilityPage;
+          } | null)
+        | ({
+            relationTo: 'posts';
+            value: number | Post;
+          } | null)
+        | ({
+            relationTo: 'projects';
+            value: number | Project;
+          } | null)
+        | ({
+            relationTo: 'documents';
+            value: number | Document;
+          } | null);
+      fixedPage?: ('home' | 'posts' | 'projects') | null;
+      /**
+       * A path like /about, or a full https://, mailto: or tel: link.
+       */
       url?: string | null;
+      label?: string | null;
+      /**
+       * Jump to a section: the Section ID in that section's settings.
+       */
+      hash?: string | null;
+      /**
+       * Without the ?, e.g. utm_source=nav.
+       */
+      query?: string | null;
+      appearance?: ('primary' | 'secondary') | null;
     };
   };
-  categories?: (number | Category)[] | null;
-  publishedDate?: string | null;
   /**
    * Shown on post cards. For link-only posts (no body below), this is the entire visible content alongside the external link.
    */
@@ -264,7 +411,28 @@ export interface Post {
      * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
      */
     image?: (number | null) | Media;
+    /**
+     * Visitors can still open the page. Also leaves it out of the sitemap.
+     */
+    noIndex?: boolean | null;
+    /**
+     * Leave empty unless this page copies another one. Then enter the original’s address, so search engines list that instead.
+     */
+    canonical?: string | null;
   };
+  /**
+   * Filled in when first published, if left empty.
+   */
+  publishedDate?: string | null;
+  /**
+   * Optional. The site shows published ones, in this order.
+   */
+  authors?: (number | Author)[] | null;
+  categories?: (number | Category)[] | null;
+  /**
+   * Optional, up to 3. Leave empty for the newest in the same categories.
+   */
+  relatedPosts?: (number | Post)[] | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -282,25 +450,148 @@ export interface Page {
   generateSlug?: boolean | null;
   slug: string;
   hero?: {
+    variant?: ('textOnly' | 'split' | 'photo' | 'none') | null;
+    surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+    eyebrow?: string | null;
     /**
-     * Which hero layout to render. Whether an image is required/optional/unused is a decision each variant makes on the frontend, not enforced here.
+     * Leave empty to use the title. Each line is a line of the heading. Select words and click the colored A to accent them.
      */
-    variant?: ('default' | 'minimal' | 'imageForward') | null;
-    heading?: string | null;
+    heading?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
     subheading?: string | null;
     image?: (number | null) | Media;
     cta?: {
-      label?: string | null;
+      type?: ('reference' | 'fixed' | 'custom') | null;
+      newTab?: boolean | null;
+      reference?:
+        | ({
+            relationTo: 'pages';
+            value: number | Page;
+          } | null)
+        | ({
+            relationTo: 'utility-pages';
+            value: number | UtilityPage;
+          } | null)
+        | ({
+            relationTo: 'posts';
+            value: number | Post;
+          } | null)
+        | ({
+            relationTo: 'projects';
+            value: number | Project;
+          } | null)
+        | ({
+            relationTo: 'documents';
+            value: number | Document;
+          } | null);
+      fixedPage?: ('home' | 'posts' | 'projects') | null;
+      /**
+       * A path like /about, or a full https://, mailto: or tel: link.
+       */
       url?: string | null;
+      label?: string | null;
+      /**
+       * Jump to a section: the Section ID in that section's settings.
+       */
+      hash?: string | null;
+      /**
+       * Without the ?, e.g. utm_source=nav.
+       */
+      query?: string | null;
+      appearance?: ('primary' | 'secondary') | null;
     };
   };
   layout?:
     | (
         | {
-            columns?:
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            /**
+             * One row: columns share it equally unless given a width.
+             */
+            cells: (
               | {
-                  size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
-                  richText?: {
+                  width?: ('equal' | '1/4' | '1/3' | '5/12' | '1/2' | '2/3' | '3/4') | null;
+                  content?: {
                     root: {
                       type: string;
                       children: {
@@ -315,92 +606,717 @@ export interface Page {
                     };
                     [k: string]: unknown;
                   } | null;
-                  enableLink?: boolean | null;
-                  link?: {
-                    label?: string | null;
-                    url?: string | null;
-                  };
+                  links?:
+                    | {
+                        link?: {
+                          type?: ('reference' | 'fixed' | 'custom') | null;
+                          newTab?: boolean | null;
+                          reference?:
+                            | ({
+                                relationTo: 'pages';
+                                value: number | Page;
+                              } | null)
+                            | ({
+                                relationTo: 'utility-pages';
+                                value: number | UtilityPage;
+                              } | null)
+                            | ({
+                                relationTo: 'posts';
+                                value: number | Post;
+                              } | null)
+                            | ({
+                                relationTo: 'projects';
+                                value: number | Project;
+                              } | null)
+                            | ({
+                                relationTo: 'documents';
+                                value: number | Document;
+                              } | null);
+                          fixedPage?: ('home' | 'posts' | 'projects') | null;
+                          /**
+                           * A path like /about, or a full https://, mailto: or tel: link.
+                           */
+                          url?: string | null;
+                          label?: string | null;
+                          /**
+                           * Jump to a section: the Section ID in that section's settings.
+                           */
+                          hash?: string | null;
+                          /**
+                           * Without the ?, e.g. utm_source=nav.
+                           */
+                          query?: string | null;
+                          appearance?: ('primary' | 'secondary') | null;
+                        };
+                        id?: string | null;
+                      }[]
+                    | null;
                   id?: string | null;
-                }[]
-              | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'content';
-          }
-        | {
-            heading?: string | null;
-            features?:
+                  blockName?: string | null;
+                  blockType: 'richText';
+                }
               | {
-                  title: string;
-                  description?: string | null;
+                  width?: ('equal' | '1/4' | '1/3' | '5/12' | '1/2' | '2/3' | '3/4') | null;
+                  image: number | Media;
+                  caption?: string | null;
                   id?: string | null;
-                }[]
-              | null;
+                  blockName?: string | null;
+                  blockType: 'image';
+                }
+            )[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
-            blockType: 'featureGrid';
+            blockType: 'contentLayout';
           }
         | {
-            heading: string;
-            text?: string | null;
-            buttonLabel?: string | null;
-            buttonUrl?: string | null;
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            cards: {
+              image?: (number | null) | Media;
+              title: string;
+              text?: string | null;
+              link?: {
+                type?: ('reference' | 'fixed' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'utility-pages';
+                      value: number | UtilityPage;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: number | Post;
+                    } | null)
+                  | ({
+                      relationTo: 'projects';
+                      value: number | Project;
+                    } | null)
+                  | ({
+                      relationTo: 'documents';
+                      value: number | Document;
+                    } | null);
+                fixedPage?: ('home' | 'posts' | 'projects') | null;
+                /**
+                 * A path like /about, or a full https://, mailto: or tel: link.
+                 */
+                url?: string | null;
+                /**
+                 * Jump to a section: the Section ID in that section's settings.
+                 */
+                hash?: string | null;
+                /**
+                 * Without the ?, e.g. utm_source=nav.
+                 */
+                query?: string | null;
+              };
+              id?: string | null;
+            }[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
-            blockType: 'callToAction';
+            blockType: 'cardGrid';
           }
         | {
-            heading?: string | null;
-            items?:
-              | {
-                  quote: string;
-                  authorName: string;
-                  authorTitle?: string | null;
-                  id?: string | null;
-                }[]
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            source: 'posts' | 'projects';
+            limit?: number | null;
+            /**
+             * Optional. Leave empty for posts in every category.
+             */
+            category?: (number | null) | Category;
+            /**
+             * Optional. Drag to set the order. Leave empty to show the newest.
+             */
+            picked?:
+              | (
+                  | {
+                      relationTo: 'posts';
+                      value: number | Post;
+                    }
+                  | {
+                      relationTo: 'projects';
+                      value: number | Project;
+                    }
+                )[]
               | null;
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'collectionList';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            steps: {
+              title: string;
+              description?: string | null;
+              id?: string | null;
+            }[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'steps';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            layout?: ('grid' | 'carousel') | null;
+            /**
+             * Pick from Testimonials or add new ones here, and drag to reorder. The site shows published ones.
+             */
+            testimonials: (number | Testimonial)[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'testimonials';
           }
         | {
-            heading?: string | null;
-            items?:
-              | {
-                  question: string;
-                  answer: string;
-                  id?: string | null;
-                }[]
-              | null;
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            /**
+             * Pick from FAQs or add new ones here, and drag to reorder. The site shows published ones.
+             */
+            faqs: (number | Faq)[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'faq';
           }
         | {
-            heading?: string | null;
-            projects?:
-              | {
-                  title: string;
-                  description?: string | null;
-                  image?: (number | null) | Media;
-                  link?: string | null;
-                  id?: string | null;
-                }[]
-              | null;
+            header: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              };
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
-            blockType: 'projectGrid';
+            blockType: 'callToAction';
           }
         | {
-            heading?: string | null;
-            limit?: number | null;
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
             /**
-             * Optional — leave empty to show latest posts across all categories.
+             * The site shows it once it’s published.
              */
-            category?: (number | null) | Category;
+            form: number | Form;
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
-            blockType: 'latestPosts';
+            blockType: 'form';
           }
       )[]
     | null;
@@ -411,10 +1327,1182 @@ export interface Page {
      * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
      */
     image?: (number | null) | Media;
+    /**
+     * Visitors can still open the page. Also leaves it out of the sitemap.
+     */
+    noIndex?: boolean | null;
+    /**
+     * Leave empty unless this page copies another one. Then enter the original’s address, so search engines list that instead.
+     */
+    canonical?: string | null;
+  };
+  /**
+   * Optional. Puts this page under another: /services/support. Changing it changes this page’s URL, and those of pages under it.
+   */
+  parent?: (number | null) | Page;
+  /**
+   * Updates when you save.
+   */
+  path?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Legal and other plain text pages, like a privacy policy. Shown at /<slug>.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "utility-pages".
+ */
+export interface UtilityPage {
+  id: number;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Shown on the page as "Last updated". Leave empty to hide it.
+   */
+  lastUpdated?: string | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    /**
+     * Visitors can still open the page. Also leaves it out of the sitemap.
+     */
+    noIndex?: boolean | null;
+    /**
+     * Leave empty unless this page copies another one. Then enter the original’s address, so search engines list that instead.
+     */
+    canonical?: string | null;
   };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: number;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  hero?: {
+    variant?: ('textOnly' | 'split' | 'photo' | 'none') | null;
+    surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+    eyebrow?: string | null;
+    /**
+     * Leave empty to use the title. Each line is a line of the heading. Select words and click the colored A to accent them.
+     */
+    heading?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    subheading?: string | null;
+    image?: (number | null) | Media;
+    cta?: {
+      type?: ('reference' | 'fixed' | 'custom') | null;
+      newTab?: boolean | null;
+      reference?:
+        | ({
+            relationTo: 'pages';
+            value: number | Page;
+          } | null)
+        | ({
+            relationTo: 'utility-pages';
+            value: number | UtilityPage;
+          } | null)
+        | ({
+            relationTo: 'posts';
+            value: number | Post;
+          } | null)
+        | ({
+            relationTo: 'projects';
+            value: number | Project;
+          } | null)
+        | ({
+            relationTo: 'documents';
+            value: number | Document;
+          } | null);
+      fixedPage?: ('home' | 'posts' | 'projects') | null;
+      /**
+       * A path like /about, or a full https://, mailto: or tel: link.
+       */
+      url?: string | null;
+      label?: string | null;
+      /**
+       * Jump to a section: the Section ID in that section's settings.
+       */
+      hash?: string | null;
+      /**
+       * Without the ?, e.g. utm_source=nav.
+       */
+      query?: string | null;
+      appearance?: ('primary' | 'secondary') | null;
+    };
+  };
+  /**
+   * Shown on the projects list and in link previews.
+   */
+  summary: string;
+  layout?:
+    | (
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            /**
+             * One row: columns share it equally unless given a width.
+             */
+            cells: (
+              | {
+                  width?: ('equal' | '1/4' | '1/3' | '5/12' | '1/2' | '2/3' | '3/4') | null;
+                  content?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  links?:
+                    | {
+                        link?: {
+                          type?: ('reference' | 'fixed' | 'custom') | null;
+                          newTab?: boolean | null;
+                          reference?:
+                            | ({
+                                relationTo: 'pages';
+                                value: number | Page;
+                              } | null)
+                            | ({
+                                relationTo: 'utility-pages';
+                                value: number | UtilityPage;
+                              } | null)
+                            | ({
+                                relationTo: 'posts';
+                                value: number | Post;
+                              } | null)
+                            | ({
+                                relationTo: 'projects';
+                                value: number | Project;
+                              } | null)
+                            | ({
+                                relationTo: 'documents';
+                                value: number | Document;
+                              } | null);
+                          fixedPage?: ('home' | 'posts' | 'projects') | null;
+                          /**
+                           * A path like /about, or a full https://, mailto: or tel: link.
+                           */
+                          url?: string | null;
+                          label?: string | null;
+                          /**
+                           * Jump to a section: the Section ID in that section's settings.
+                           */
+                          hash?: string | null;
+                          /**
+                           * Without the ?, e.g. utm_source=nav.
+                           */
+                          query?: string | null;
+                          appearance?: ('primary' | 'secondary') | null;
+                        };
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'richText';
+                }
+              | {
+                  width?: ('equal' | '1/4' | '1/3' | '5/12' | '1/2' | '2/3' | '3/4') | null;
+                  image: number | Media;
+                  caption?: string | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'image';
+                }
+            )[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contentLayout';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            cards: {
+              image?: (number | null) | Media;
+              title: string;
+              text?: string | null;
+              link?: {
+                type?: ('reference' | 'fixed' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'utility-pages';
+                      value: number | UtilityPage;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: number | Post;
+                    } | null)
+                  | ({
+                      relationTo: 'projects';
+                      value: number | Project;
+                    } | null)
+                  | ({
+                      relationTo: 'documents';
+                      value: number | Document;
+                    } | null);
+                fixedPage?: ('home' | 'posts' | 'projects') | null;
+                /**
+                 * A path like /about, or a full https://, mailto: or tel: link.
+                 */
+                url?: string | null;
+                /**
+                 * Jump to a section: the Section ID in that section's settings.
+                 */
+                hash?: string | null;
+                /**
+                 * Without the ?, e.g. utm_source=nav.
+                 */
+                query?: string | null;
+              };
+              id?: string | null;
+            }[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'cardGrid';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            source: 'posts' | 'projects';
+            limit?: number | null;
+            /**
+             * Optional. Leave empty for posts in every category.
+             */
+            category?: (number | null) | Category;
+            /**
+             * Optional. Drag to set the order. Leave empty to show the newest.
+             */
+            picked?:
+              | (
+                  | {
+                      relationTo: 'posts';
+                      value: number | Post;
+                    }
+                  | {
+                      relationTo: 'projects';
+                      value: number | Project;
+                    }
+                )[]
+              | null;
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'collectionList';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            steps: {
+              title: string;
+              description?: string | null;
+              id?: string | null;
+            }[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'steps';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            layout?: ('grid' | 'carousel') | null;
+            /**
+             * Pick from Testimonials or add new ones here, and drag to reorder. The site shows published ones.
+             */
+            testimonials: (number | Testimonial)[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'testimonials';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            /**
+             * Pick from FAQs or add new ones here, and drag to reorder. The site shows published ones.
+             */
+            faqs: (number | Faq)[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'faq';
+          }
+        | {
+            header: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              };
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'callToAction';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            /**
+             * The site shows it once it’s published.
+             */
+            form: number | Form;
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'form';
+          }
+      )[]
+    | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    /**
+     * Visitors can still open the page. Also leaves it out of the sitemap.
+     */
+    noIndex?: boolean | null;
+    /**
+     * Leave empty unless this page copies another one. Then enter the original’s address, so search engines list that instead.
+     */
+    canonical?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Changing a quote here changes it on every page that shows it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials".
+ */
+export interface Testimonial {
+  id: number;
+  /**
+   * Their words, without quotation marks.
+   */
+  quote: string;
+  name: string;
+  /**
+   * For example, CFO at Acme.
+   */
+  title?: string | null;
+  photo?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Changing an answer here changes it on every page that shows it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs".
+ */
+export interface Faq {
+  id: number;
+  question: string;
+  answer: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Put a form on a page with the Form section.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "forms".
+ */
+export interface Form {
+  id: number;
+  /**
+   * For your own use, and the subject of the notification email.
+   */
+  title: string;
+  fields: {
+    label: string;
+    type: 'text' | 'email' | 'phone' | 'textarea' | 'select' | 'checkbox';
+    options?:
+      | {
+          label: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Optional. Shown under the field.
+     */
+    help?: string | null;
+    required?: boolean | null;
+    /**
+     * Two in a row sit side by side.
+     */
+    halfWidth?: boolean | null;
+    id?: string | null;
+  }[];
+  submitLabel: string;
+  confirmation: string;
+  /**
+   * Optional. Every submission is also kept under Submissions. Replying goes to the first email address the visitor filled in.
+   */
+  recipients?:
+    | {
+        email: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Changing an author here changes them on every post they wrote.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "authors".
+ */
+export interface Author {
+  id: number;
+  name: string;
+  /**
+   * For example, Head of Support.
+   */
+  role?: string | null;
+  photo?: (number | null) | Media;
+  /**
+   * Optional. Shown at the end of their posts.
+   */
+  bio?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Kept until someone deletes them.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-submissions".
+ */
+export interface FormSubmission {
+  id: number;
+  answers?:
+    | {
+        label: string;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Their email address, or their first answer.
+   */
+  from?: string | null;
+  formTitle?: string | null;
+  form?: (number | null) | Form;
+  page?: string | null;
+  emailStatus?: ('pending' | 'sent' | 'failed' | 'paused' | 'noRecipients' | 'notSetUp') | null;
+  sender?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Takes effect on the next rebuild.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects".
+ */
+export interface Redirect {
+  id: number;
+  from: string;
+  to?: {
+    type?: ('reference' | 'fixed' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'utility-pages';
+          value: number | UtilityPage;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'projects';
+          value: number | Project;
+        } | null)
+      | ({
+          relationTo: 'documents';
+          value: number | Document;
+        } | null);
+    fixedPage?: ('home' | 'posts' | 'projects') | null;
+    /**
+     * A path like /about, or a full https://, mailto: or tel: link.
+     */
+    url?: string | null;
+    /**
+     * Jump to a section: the Section ID in that section's settings.
+     */
+    hash?: string | null;
+    /**
+     * Without the ?, e.g. utm_source=nav.
+     */
+    query?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -449,6 +2537,10 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
+        relationTo: 'documents';
+        value: number | Document;
+      } | null)
+    | ({
         relationTo: 'categories';
         value: number | Category;
       } | null)
@@ -459,6 +2551,38 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'pages';
         value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'utility-pages';
+        value: number | UtilityPage;
+      } | null)
+    | ({
+        relationTo: 'projects';
+        value: number | Project;
+      } | null)
+    | ({
+        relationTo: 'authors';
+        value: number | Author;
+      } | null)
+    | ({
+        relationTo: 'faqs';
+        value: number | Faq;
+      } | null)
+    | ({
+        relationTo: 'testimonials';
+        value: number | Testimonial;
+      } | null)
+    | ({
+        relationTo: 'forms';
+        value: number | Form;
+      } | null)
+    | ({
+        relationTo: 'form-submissions';
+        value: number | FormSubmission;
+      } | null)
+    | ({
+        relationTo: 'redirects';
+        value: number | Redirect;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -507,6 +2631,7 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -531,6 +2656,80 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  prefix?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        small?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        medium?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        large?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        xlarge?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        og?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents_select".
+ */
+export interface DocumentsSelect<T extends boolean = true> {
+  prefix?: T;
   _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -568,18 +2767,25 @@ export interface PostsSelect<T extends boolean = true> {
     | T
     | {
         variant?: T;
+        surface?: T;
+        eyebrow?: T;
         heading?: T;
         subheading?: T;
         image?: T;
         cta?:
           | T
           | {
-              label?: T;
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              fixedPage?: T;
               url?: T;
+              label?: T;
+              hash?: T;
+              query?: T;
+              appearance?: T;
             };
       };
-  categories?: T;
-  publishedDate?: T;
   summary?: T;
   body?: T;
   externalLink?:
@@ -606,7 +2812,13 @@ export interface PostsSelect<T extends boolean = true> {
         title?: T;
         description?: T;
         image?: T;
+        noIndex?: T;
+        canonical?: T;
       };
+  publishedDate?: T;
+  authors?: T;
+  categories?: T;
+  relatedPosts?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -623,74 +2835,285 @@ export interface PagesSelect<T extends boolean = true> {
     | T
     | {
         variant?: T;
+        surface?: T;
+        eyebrow?: T;
         heading?: T;
         subheading?: T;
         image?: T;
         cta?:
           | T
           | {
-              label?: T;
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              fixedPage?: T;
               url?: T;
+              label?: T;
+              hash?: T;
+              query?: T;
+              appearance?: T;
             };
       };
   layout?:
     | T
     | {
-        content?:
+        contentLayout?:
           | T
           | {
-              columns?:
+              header?:
                 | T
                 | {
-                    size?: T;
-                    richText?: T;
-                    enableLink?: T;
-                    link?:
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
                       | T
                       | {
-                          label?: T;
-                          url?: T;
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
                         };
-                    id?: T;
+                  };
+              cells?:
+                | T
+                | {
+                    richText?:
+                      | T
+                      | {
+                          width?: T;
+                          content?: T;
+                          links?:
+                            | T
+                            | {
+                                link?:
+                                  | T
+                                  | {
+                                      type?: T;
+                                      newTab?: T;
+                                      reference?: T;
+                                      fixedPage?: T;
+                                      url?: T;
+                                      label?: T;
+                                      hash?: T;
+                                      query?: T;
+                                      appearance?: T;
+                                    };
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    image?:
+                      | T
+                      | {
+                          width?: T;
+                          image?: T;
+                          caption?: T;
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
                   };
               id?: T;
               blockName?: T;
             };
-        featureGrid?:
+        cardGrid?:
           | T
           | {
-              heading?: T;
-              features?:
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              cards?:
+                | T
+                | {
+                    image?: T;
+                    title?: T;
+                    text?: T;
+                    link?:
+                      | T
+                      | {
+                          type?: T;
+                          newTab?: T;
+                          reference?: T;
+                          fixedPage?: T;
+                          url?: T;
+                          hash?: T;
+                          query?: T;
+                        };
+                    id?: T;
+                  };
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        collectionList?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              source?: T;
+              limit?: T;
+              category?: T;
+              picked?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        steps?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              steps?:
                 | T
                 | {
                     title?: T;
                     description?: T;
                     id?: T;
                   };
-              id?: T;
-              blockName?: T;
-            };
-        callToAction?:
-          | T
-          | {
-              heading?: T;
-              text?: T;
-              buttonLabel?: T;
-              buttonUrl?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
               id?: T;
               blockName?: T;
             };
         testimonials?:
           | T
           | {
-              heading?: T;
-              items?:
+              header?:
                 | T
                 | {
-                    quote?: T;
-                    authorName?: T;
-                    authorTitle?: T;
-                    id?: T;
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              layout?: T;
+              testimonials?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
                   };
               id?: T;
               blockName?: T;
@@ -698,39 +3121,116 @@ export interface PagesSelect<T extends boolean = true> {
         faq?:
           | T
           | {
-              heading?: T;
-              items?:
+              header?:
                 | T
                 | {
-                    question?: T;
-                    answer?: T;
-                    id?: T;
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              faqs?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
                   };
               id?: T;
               blockName?: T;
             };
-        projectGrid?:
+        callToAction?:
           | T
           | {
-              heading?: T;
-              projects?:
+              header?:
                 | T
                 | {
-                    title?: T;
-                    description?: T;
-                    image?: T;
-                    link?: T;
-                    id?: T;
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
                   };
               id?: T;
               blockName?: T;
             };
-        latestPosts?:
+        form?:
           | T
           | {
-              heading?: T;
-              limit?: T;
-              category?: T;
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              form?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -741,10 +3241,575 @@ export interface PagesSelect<T extends boolean = true> {
         title?: T;
         description?: T;
         image?: T;
+        noIndex?: T;
+        canonical?: T;
+      };
+  parent?: T;
+  path?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "utility-pages_select".
+ */
+export interface UtilityPagesSelect<T extends boolean = true> {
+  title?: T;
+  generateSlug?: T;
+  slug?: T;
+  lastUpdated?: T;
+  body?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        noIndex?: T;
+        canonical?: T;
       };
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  title?: T;
+  generateSlug?: T;
+  slug?: T;
+  hero?:
+    | T
+    | {
+        variant?: T;
+        surface?: T;
+        eyebrow?: T;
+        heading?: T;
+        subheading?: T;
+        image?: T;
+        cta?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              fixedPage?: T;
+              url?: T;
+              label?: T;
+              hash?: T;
+              query?: T;
+              appearance?: T;
+            };
+      };
+  summary?: T;
+  layout?:
+    | T
+    | {
+        contentLayout?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              cells?:
+                | T
+                | {
+                    richText?:
+                      | T
+                      | {
+                          width?: T;
+                          content?: T;
+                          links?:
+                            | T
+                            | {
+                                link?:
+                                  | T
+                                  | {
+                                      type?: T;
+                                      newTab?: T;
+                                      reference?: T;
+                                      fixedPage?: T;
+                                      url?: T;
+                                      label?: T;
+                                      hash?: T;
+                                      query?: T;
+                                      appearance?: T;
+                                    };
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    image?:
+                      | T
+                      | {
+                          width?: T;
+                          image?: T;
+                          caption?: T;
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        cardGrid?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              cards?:
+                | T
+                | {
+                    image?: T;
+                    title?: T;
+                    text?: T;
+                    link?:
+                      | T
+                      | {
+                          type?: T;
+                          newTab?: T;
+                          reference?: T;
+                          fixedPage?: T;
+                          url?: T;
+                          hash?: T;
+                          query?: T;
+                        };
+                    id?: T;
+                  };
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        collectionList?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              source?: T;
+              limit?: T;
+              category?: T;
+              picked?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        steps?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              steps?:
+                | T
+                | {
+                    title?: T;
+                    description?: T;
+                    id?: T;
+                  };
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        testimonials?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              layout?: T;
+              testimonials?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        faq?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              faqs?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        callToAction?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        form?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              form?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        noIndex?: T;
+        canonical?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "authors_select".
+ */
+export interface AuthorsSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  photo?: T;
+  bio?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs_select".
+ */
+export interface FaqsSelect<T extends boolean = true> {
+  question?: T;
+  answer?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials_select".
+ */
+export interface TestimonialsSelect<T extends boolean = true> {
+  quote?: T;
+  name?: T;
+  title?: T;
+  photo?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "forms_select".
+ */
+export interface FormsSelect<T extends boolean = true> {
+  title?: T;
+  fields?:
+    | T
+    | {
+        label?: T;
+        type?: T;
+        options?:
+          | T
+          | {
+              label?: T;
+              id?: T;
+            };
+        help?: T;
+        required?: T;
+        halfWidth?: T;
+        id?: T;
+      };
+  submitLabel?: T;
+  confirmation?: T;
+  recipients?:
+    | T
+    | {
+        email?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-submissions_select".
+ */
+export interface FormSubmissionsSelect<T extends boolean = true> {
+  answers?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  from?: T;
+  formTitle?: T;
+  form?: T;
+  page?: T;
+  emailStatus?: T;
+  sender?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects_select".
+ */
+export interface RedirectsSelect<T extends boolean = true> {
+  from?: T;
+  to?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        fixedPage?: T;
+        url?: T;
+        hash?: T;
+        query?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -793,25 +3858,148 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface Home {
   id: number;
   hero?: {
+    variant?: ('textOnly' | 'split' | 'photo' | 'none') | null;
+    surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+    eyebrow?: string | null;
     /**
-     * Which hero layout to render. Whether an image is required/optional/unused is a decision each variant makes on the frontend, not enforced here.
+     * Leave empty to use the title. Each line is a line of the heading. Select words and click the colored A to accent them.
      */
-    variant?: ('default' | 'minimal' | 'imageForward') | null;
-    heading?: string | null;
+    heading?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
     subheading?: string | null;
     image?: (number | null) | Media;
     cta?: {
-      label?: string | null;
+      type?: ('reference' | 'fixed' | 'custom') | null;
+      newTab?: boolean | null;
+      reference?:
+        | ({
+            relationTo: 'pages';
+            value: number | Page;
+          } | null)
+        | ({
+            relationTo: 'utility-pages';
+            value: number | UtilityPage;
+          } | null)
+        | ({
+            relationTo: 'posts';
+            value: number | Post;
+          } | null)
+        | ({
+            relationTo: 'projects';
+            value: number | Project;
+          } | null)
+        | ({
+            relationTo: 'documents';
+            value: number | Document;
+          } | null);
+      fixedPage?: ('home' | 'posts' | 'projects') | null;
+      /**
+       * A path like /about, or a full https://, mailto: or tel: link.
+       */
       url?: string | null;
+      label?: string | null;
+      /**
+       * Jump to a section: the Section ID in that section's settings.
+       */
+      hash?: string | null;
+      /**
+       * Without the ?, e.g. utm_source=nav.
+       */
+      query?: string | null;
+      appearance?: ('primary' | 'secondary') | null;
     };
   };
   layout?:
     | (
         | {
-            columns?:
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            /**
+             * One row: columns share it equally unless given a width.
+             */
+            cells: (
               | {
-                  size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
-                  richText?: {
+                  width?: ('equal' | '1/4' | '1/3' | '5/12' | '1/2' | '2/3' | '3/4') | null;
+                  content?: {
                     root: {
                       type: string;
                       children: {
@@ -826,92 +4014,717 @@ export interface Home {
                     };
                     [k: string]: unknown;
                   } | null;
-                  enableLink?: boolean | null;
-                  link?: {
-                    label?: string | null;
-                    url?: string | null;
-                  };
+                  links?:
+                    | {
+                        link?: {
+                          type?: ('reference' | 'fixed' | 'custom') | null;
+                          newTab?: boolean | null;
+                          reference?:
+                            | ({
+                                relationTo: 'pages';
+                                value: number | Page;
+                              } | null)
+                            | ({
+                                relationTo: 'utility-pages';
+                                value: number | UtilityPage;
+                              } | null)
+                            | ({
+                                relationTo: 'posts';
+                                value: number | Post;
+                              } | null)
+                            | ({
+                                relationTo: 'projects';
+                                value: number | Project;
+                              } | null)
+                            | ({
+                                relationTo: 'documents';
+                                value: number | Document;
+                              } | null);
+                          fixedPage?: ('home' | 'posts' | 'projects') | null;
+                          /**
+                           * A path like /about, or a full https://, mailto: or tel: link.
+                           */
+                          url?: string | null;
+                          label?: string | null;
+                          /**
+                           * Jump to a section: the Section ID in that section's settings.
+                           */
+                          hash?: string | null;
+                          /**
+                           * Without the ?, e.g. utm_source=nav.
+                           */
+                          query?: string | null;
+                          appearance?: ('primary' | 'secondary') | null;
+                        };
+                        id?: string | null;
+                      }[]
+                    | null;
                   id?: string | null;
-                }[]
-              | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'content';
-          }
-        | {
-            heading?: string | null;
-            features?:
+                  blockName?: string | null;
+                  blockType: 'richText';
+                }
               | {
-                  title: string;
-                  description?: string | null;
+                  width?: ('equal' | '1/4' | '1/3' | '5/12' | '1/2' | '2/3' | '3/4') | null;
+                  image: number | Media;
+                  caption?: string | null;
                   id?: string | null;
-                }[]
-              | null;
+                  blockName?: string | null;
+                  blockType: 'image';
+                }
+            )[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
-            blockType: 'featureGrid';
+            blockType: 'contentLayout';
           }
         | {
-            heading: string;
-            text?: string | null;
-            buttonLabel?: string | null;
-            buttonUrl?: string | null;
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            cards: {
+              image?: (number | null) | Media;
+              title: string;
+              text?: string | null;
+              link?: {
+                type?: ('reference' | 'fixed' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'utility-pages';
+                      value: number | UtilityPage;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: number | Post;
+                    } | null)
+                  | ({
+                      relationTo: 'projects';
+                      value: number | Project;
+                    } | null)
+                  | ({
+                      relationTo: 'documents';
+                      value: number | Document;
+                    } | null);
+                fixedPage?: ('home' | 'posts' | 'projects') | null;
+                /**
+                 * A path like /about, or a full https://, mailto: or tel: link.
+                 */
+                url?: string | null;
+                /**
+                 * Jump to a section: the Section ID in that section's settings.
+                 */
+                hash?: string | null;
+                /**
+                 * Without the ?, e.g. utm_source=nav.
+                 */
+                query?: string | null;
+              };
+              id?: string | null;
+            }[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
-            blockType: 'callToAction';
+            blockType: 'cardGrid';
           }
         | {
-            heading?: string | null;
-            items?:
-              | {
-                  quote: string;
-                  authorName: string;
-                  authorTitle?: string | null;
-                  id?: string | null;
-                }[]
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            source: 'posts' | 'projects';
+            limit?: number | null;
+            /**
+             * Optional. Leave empty for posts in every category.
+             */
+            category?: (number | null) | Category;
+            /**
+             * Optional. Drag to set the order. Leave empty to show the newest.
+             */
+            picked?:
+              | (
+                  | {
+                      relationTo: 'posts';
+                      value: number | Post;
+                    }
+                  | {
+                      relationTo: 'projects';
+                      value: number | Project;
+                    }
+                )[]
               | null;
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'collectionList';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            steps: {
+              title: string;
+              description?: string | null;
+              id?: string | null;
+            }[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'steps';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            layout?: ('grid' | 'carousel') | null;
+            /**
+             * Pick from Testimonials or add new ones here, and drag to reorder. The site shows published ones.
+             */
+            testimonials: (number | Testimonial)[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'testimonials';
           }
         | {
-            heading?: string | null;
-            items?:
-              | {
-                  question: string;
-                  answer: string;
-                  id?: string | null;
-                }[]
-              | null;
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            /**
+             * Pick from FAQs or add new ones here, and drag to reorder. The site shows published ones.
+             */
+            faqs: (number | Faq)[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'faq';
           }
         | {
-            heading?: string | null;
-            projects?:
-              | {
-                  title: string;
-                  description?: string | null;
-                  image?: (number | null) | Media;
-                  link?: string | null;
-                  id?: string | null;
-                }[]
-              | null;
+            header: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              };
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
-            blockType: 'projectGrid';
+            blockType: 'callToAction';
           }
         | {
-            heading?: string | null;
-            limit?: number | null;
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
             /**
-             * Optional — leave empty to show latest posts across all categories.
+             * The site shows it once it’s published.
              */
-            category?: (number | null) | Category;
+            form: number | Form;
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
-            blockType: 'latestPosts';
+            blockType: 'form';
           }
       )[]
     | null;
@@ -922,8 +4735,2069 @@ export interface Home {
      * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
      */
     image?: (number | null) | Media;
+    /**
+     * Visitors can still open the page. Also leaves it out of the sitemap.
+     */
+    noIndex?: boolean | null;
+    /**
+     * Leave empty unless this page copies another one. Then enter the original’s address, so search engines list that instead.
+     */
+    canonical?: string | null;
   };
   _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The /posts page. Its cards are added automatically, newest first. Sections on the Content tab appear below them.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts-page".
+ */
+export interface PostsPage {
+  id: number;
+  /**
+   * The heading, unless the hero has its own, and the browser tab.
+   */
+  title: string;
+  hero?: {
+    variant?: ('textOnly' | 'split' | 'photo' | 'none') | null;
+    surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+    eyebrow?: string | null;
+    /**
+     * Leave empty to use the title. Each line is a line of the heading. Select words and click the colored A to accent them.
+     */
+    heading?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    subheading?: string | null;
+    image?: (number | null) | Media;
+    cta?: {
+      type?: ('reference' | 'fixed' | 'custom') | null;
+      newTab?: boolean | null;
+      reference?:
+        | ({
+            relationTo: 'pages';
+            value: number | Page;
+          } | null)
+        | ({
+            relationTo: 'utility-pages';
+            value: number | UtilityPage;
+          } | null)
+        | ({
+            relationTo: 'posts';
+            value: number | Post;
+          } | null)
+        | ({
+            relationTo: 'projects';
+            value: number | Project;
+          } | null)
+        | ({
+            relationTo: 'documents';
+            value: number | Document;
+          } | null);
+      fixedPage?: ('home' | 'posts' | 'projects') | null;
+      /**
+       * A path like /about, or a full https://, mailto: or tel: link.
+       */
+      url?: string | null;
+      label?: string | null;
+      /**
+       * Jump to a section: the Section ID in that section's settings.
+       */
+      hash?: string | null;
+      /**
+       * Without the ?, e.g. utm_source=nav.
+       */
+      query?: string | null;
+      appearance?: ('primary' | 'secondary') | null;
+    };
+  };
+  layout?:
+    | (
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            /**
+             * One row: columns share it equally unless given a width.
+             */
+            cells: (
+              | {
+                  width?: ('equal' | '1/4' | '1/3' | '5/12' | '1/2' | '2/3' | '3/4') | null;
+                  content?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  links?:
+                    | {
+                        link?: {
+                          type?: ('reference' | 'fixed' | 'custom') | null;
+                          newTab?: boolean | null;
+                          reference?:
+                            | ({
+                                relationTo: 'pages';
+                                value: number | Page;
+                              } | null)
+                            | ({
+                                relationTo: 'utility-pages';
+                                value: number | UtilityPage;
+                              } | null)
+                            | ({
+                                relationTo: 'posts';
+                                value: number | Post;
+                              } | null)
+                            | ({
+                                relationTo: 'projects';
+                                value: number | Project;
+                              } | null)
+                            | ({
+                                relationTo: 'documents';
+                                value: number | Document;
+                              } | null);
+                          fixedPage?: ('home' | 'posts' | 'projects') | null;
+                          /**
+                           * A path like /about, or a full https://, mailto: or tel: link.
+                           */
+                          url?: string | null;
+                          label?: string | null;
+                          /**
+                           * Jump to a section: the Section ID in that section's settings.
+                           */
+                          hash?: string | null;
+                          /**
+                           * Without the ?, e.g. utm_source=nav.
+                           */
+                          query?: string | null;
+                          appearance?: ('primary' | 'secondary') | null;
+                        };
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'richText';
+                }
+              | {
+                  width?: ('equal' | '1/4' | '1/3' | '5/12' | '1/2' | '2/3' | '3/4') | null;
+                  image: number | Media;
+                  caption?: string | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'image';
+                }
+            )[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contentLayout';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            cards: {
+              image?: (number | null) | Media;
+              title: string;
+              text?: string | null;
+              link?: {
+                type?: ('reference' | 'fixed' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'utility-pages';
+                      value: number | UtilityPage;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: number | Post;
+                    } | null)
+                  | ({
+                      relationTo: 'projects';
+                      value: number | Project;
+                    } | null)
+                  | ({
+                      relationTo: 'documents';
+                      value: number | Document;
+                    } | null);
+                fixedPage?: ('home' | 'posts' | 'projects') | null;
+                /**
+                 * A path like /about, or a full https://, mailto: or tel: link.
+                 */
+                url?: string | null;
+                /**
+                 * Jump to a section: the Section ID in that section's settings.
+                 */
+                hash?: string | null;
+                /**
+                 * Without the ?, e.g. utm_source=nav.
+                 */
+                query?: string | null;
+              };
+              id?: string | null;
+            }[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'cardGrid';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            source: 'posts' | 'projects';
+            limit?: number | null;
+            /**
+             * Optional. Leave empty for posts in every category.
+             */
+            category?: (number | null) | Category;
+            /**
+             * Optional. Drag to set the order. Leave empty to show the newest.
+             */
+            picked?:
+              | (
+                  | {
+                      relationTo: 'posts';
+                      value: number | Post;
+                    }
+                  | {
+                      relationTo: 'projects';
+                      value: number | Project;
+                    }
+                )[]
+              | null;
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'collectionList';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            steps: {
+              title: string;
+              description?: string | null;
+              id?: string | null;
+            }[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'steps';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            layout?: ('grid' | 'carousel') | null;
+            /**
+             * Pick from Testimonials or add new ones here, and drag to reorder. The site shows published ones.
+             */
+            testimonials: (number | Testimonial)[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'testimonials';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            /**
+             * Pick from FAQs or add new ones here, and drag to reorder. The site shows published ones.
+             */
+            faqs: (number | Faq)[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'faq';
+          }
+        | {
+            header: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              };
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'callToAction';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            /**
+             * The site shows it once it’s published.
+             */
+            form: number | Form;
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'form';
+          }
+      )[]
+    | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    /**
+     * Visitors can still open the page. Also leaves it out of the sitemap.
+     */
+    noIndex?: boolean | null;
+    /**
+     * Leave empty unless this page copies another one. Then enter the original’s address, so search engines list that instead.
+     */
+    canonical?: string | null;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The /projects page. Its cards are added automatically, newest first. Sections on the Content tab appear below them.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects-page".
+ */
+export interface ProjectsPage {
+  id: number;
+  /**
+   * The heading, unless the hero has its own, and the browser tab.
+   */
+  title: string;
+  hero?: {
+    variant?: ('textOnly' | 'split' | 'photo' | 'none') | null;
+    surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+    eyebrow?: string | null;
+    /**
+     * Leave empty to use the title. Each line is a line of the heading. Select words and click the colored A to accent them.
+     */
+    heading?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    subheading?: string | null;
+    image?: (number | null) | Media;
+    cta?: {
+      type?: ('reference' | 'fixed' | 'custom') | null;
+      newTab?: boolean | null;
+      reference?:
+        | ({
+            relationTo: 'pages';
+            value: number | Page;
+          } | null)
+        | ({
+            relationTo: 'utility-pages';
+            value: number | UtilityPage;
+          } | null)
+        | ({
+            relationTo: 'posts';
+            value: number | Post;
+          } | null)
+        | ({
+            relationTo: 'projects';
+            value: number | Project;
+          } | null)
+        | ({
+            relationTo: 'documents';
+            value: number | Document;
+          } | null);
+      fixedPage?: ('home' | 'posts' | 'projects') | null;
+      /**
+       * A path like /about, or a full https://, mailto: or tel: link.
+       */
+      url?: string | null;
+      label?: string | null;
+      /**
+       * Jump to a section: the Section ID in that section's settings.
+       */
+      hash?: string | null;
+      /**
+       * Without the ?, e.g. utm_source=nav.
+       */
+      query?: string | null;
+      appearance?: ('primary' | 'secondary') | null;
+    };
+  };
+  layout?:
+    | (
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            /**
+             * One row: columns share it equally unless given a width.
+             */
+            cells: (
+              | {
+                  width?: ('equal' | '1/4' | '1/3' | '5/12' | '1/2' | '2/3' | '3/4') | null;
+                  content?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  links?:
+                    | {
+                        link?: {
+                          type?: ('reference' | 'fixed' | 'custom') | null;
+                          newTab?: boolean | null;
+                          reference?:
+                            | ({
+                                relationTo: 'pages';
+                                value: number | Page;
+                              } | null)
+                            | ({
+                                relationTo: 'utility-pages';
+                                value: number | UtilityPage;
+                              } | null)
+                            | ({
+                                relationTo: 'posts';
+                                value: number | Post;
+                              } | null)
+                            | ({
+                                relationTo: 'projects';
+                                value: number | Project;
+                              } | null)
+                            | ({
+                                relationTo: 'documents';
+                                value: number | Document;
+                              } | null);
+                          fixedPage?: ('home' | 'posts' | 'projects') | null;
+                          /**
+                           * A path like /about, or a full https://, mailto: or tel: link.
+                           */
+                          url?: string | null;
+                          label?: string | null;
+                          /**
+                           * Jump to a section: the Section ID in that section's settings.
+                           */
+                          hash?: string | null;
+                          /**
+                           * Without the ?, e.g. utm_source=nav.
+                           */
+                          query?: string | null;
+                          appearance?: ('primary' | 'secondary') | null;
+                        };
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'richText';
+                }
+              | {
+                  width?: ('equal' | '1/4' | '1/3' | '5/12' | '1/2' | '2/3' | '3/4') | null;
+                  image: number | Media;
+                  caption?: string | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'image';
+                }
+            )[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contentLayout';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            cards: {
+              image?: (number | null) | Media;
+              title: string;
+              text?: string | null;
+              link?: {
+                type?: ('reference' | 'fixed' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'utility-pages';
+                      value: number | UtilityPage;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: number | Post;
+                    } | null)
+                  | ({
+                      relationTo: 'projects';
+                      value: number | Project;
+                    } | null)
+                  | ({
+                      relationTo: 'documents';
+                      value: number | Document;
+                    } | null);
+                fixedPage?: ('home' | 'posts' | 'projects') | null;
+                /**
+                 * A path like /about, or a full https://, mailto: or tel: link.
+                 */
+                url?: string | null;
+                /**
+                 * Jump to a section: the Section ID in that section's settings.
+                 */
+                hash?: string | null;
+                /**
+                 * Without the ?, e.g. utm_source=nav.
+                 */
+                query?: string | null;
+              };
+              id?: string | null;
+            }[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'cardGrid';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            source: 'posts' | 'projects';
+            limit?: number | null;
+            /**
+             * Optional. Leave empty for posts in every category.
+             */
+            category?: (number | null) | Category;
+            /**
+             * Optional. Drag to set the order. Leave empty to show the newest.
+             */
+            picked?:
+              | (
+                  | {
+                      relationTo: 'posts';
+                      value: number | Post;
+                    }
+                  | {
+                      relationTo: 'projects';
+                      value: number | Project;
+                    }
+                )[]
+              | null;
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'collectionList';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            steps: {
+              title: string;
+              description?: string | null;
+              id?: string | null;
+            }[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'steps';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            layout?: ('grid' | 'carousel') | null;
+            /**
+             * Pick from Testimonials or add new ones here, and drag to reorder. The site shows published ones.
+             */
+            testimonials: (number | Testimonial)[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'testimonials';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            /**
+             * Pick from FAQs or add new ones here, and drag to reorder. The site shows published ones.
+             */
+            faqs: (number | Faq)[];
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'faq';
+          }
+        | {
+            header: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              };
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'callToAction';
+          }
+        | {
+            header?: {
+              eyebrow?: string | null;
+              layout?: ('left' | 'center' | 'right' | 'split') | null;
+              /**
+               * Each line is a line of the heading. Select words and click the colored A to accent them.
+               */
+              heading?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              intro?: string | null;
+              links?:
+                | {
+                    link?: {
+                      type?: ('reference' | 'fixed' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'utility-pages';
+                            value: number | UtilityPage;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null)
+                        | ({
+                            relationTo: 'projects';
+                            value: number | Project;
+                          } | null)
+                        | ({
+                            relationTo: 'documents';
+                            value: number | Document;
+                          } | null);
+                      fixedPage?: ('home' | 'posts' | 'projects') | null;
+                      /**
+                       * A path like /about, or a full https://, mailto: or tel: link.
+                       */
+                      url?: string | null;
+                      label?: string | null;
+                      /**
+                       * Jump to a section: the Section ID in that section's settings.
+                       */
+                      hash?: string | null;
+                      /**
+                       * Without the ?, e.g. utm_source=nav.
+                       */
+                      query?: string | null;
+                      appearance?: ('primary' | 'secondary') | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            /**
+             * The site shows it once it’s published.
+             */
+            form: number | Form;
+            section?: {
+              surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
+              /**
+               * Lets links jump here: "pricing" makes /this-page#pricing work.
+               */
+              anchorId?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'form';
+          }
+      )[]
+    | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    /**
+     * Visitors can still open the page. Also leaves it out of the sitemap.
+     */
+    noIndex?: boolean | null;
+    /**
+     * Leave empty unless this page copies another one. Then enter the original’s address, so search engines list that instead.
+     */
+    canonical?: string | null;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "header".
+ */
+export interface Header {
+  id: number;
+  navItems?:
+    | {
+        link?: {
+          type?: ('reference' | 'fixed' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'utility-pages';
+                value: number | UtilityPage;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'projects';
+                value: number | Project;
+              } | null)
+            | ({
+                relationTo: 'documents';
+                value: number | Document;
+              } | null);
+          fixedPage?: ('home' | 'posts' | 'projects') | null;
+          /**
+           * A path like /about, or a full https://, mailto: or tel: link.
+           */
+          url?: string | null;
+          label?: string | null;
+          /**
+           * Jump to a section: the Section ID in that section's settings.
+           */
+          hash?: string | null;
+          /**
+           * Without the ?, e.g. utm_source=nav.
+           */
+          query?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. Shown after the navigation.
+   */
+  cta?: {
+    type?: ('reference' | 'fixed' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'utility-pages';
+          value: number | UtilityPage;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'projects';
+          value: number | Project;
+        } | null)
+      | ({
+          relationTo: 'documents';
+          value: number | Document;
+        } | null);
+    fixedPage?: ('home' | 'posts' | 'projects') | null;
+    /**
+     * A path like /about, or a full https://, mailto: or tel: link.
+     */
+    url?: string | null;
+    label?: string | null;
+    /**
+     * Jump to a section: the Section ID in that section's settings.
+     */
+    hash?: string | null;
+    /**
+     * Without the ?, e.g. utm_source=nav.
+     */
+    query?: string | null;
+    appearance?: ('primary' | 'secondary') | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footer".
+ */
+export interface Footer {
+  id: number;
+  columns?:
+    | {
+        heading?: string | null;
+        links?:
+          | {
+              link?: {
+                type?: ('reference' | 'fixed' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'utility-pages';
+                      value: number | UtilityPage;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: number | Post;
+                    } | null)
+                  | ({
+                      relationTo: 'projects';
+                      value: number | Project;
+                    } | null)
+                  | ({
+                      relationTo: 'documents';
+                      value: number | Document;
+                    } | null);
+                fixedPage?: ('home' | 'posts' | 'projects') | null;
+                /**
+                 * A path like /about, or a full https://, mailto: or tel: link.
+                 */
+                url?: string | null;
+                label?: string | null;
+                /**
+                 * Jump to a section: the Section ID in that section's settings.
+                 */
+                hash?: string | null;
+                /**
+                 * Without the ?, e.g. utm_source=nav.
+                 */
+                query?: string | null;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  legalLinks?:
+    | {
+        link?: {
+          type?: ('reference' | 'fixed' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'utility-pages';
+                value: number | UtilityPage;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'projects';
+                value: number | Project;
+              } | null)
+            | ({
+                relationTo: 'documents';
+                value: number | Document;
+              } | null);
+          fixedPage?: ('home' | 'posts' | 'projects') | null;
+          /**
+           * A path like /about, or a full https://, mailto: or tel: link.
+           */
+          url?: string | null;
+          label?: string | null;
+          /**
+           * Jump to a section: the Section ID in that section's settings.
+           */
+          hash?: string | null;
+          /**
+           * Without the ?, e.g. utm_source=nav.
+           */
+          query?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * {year} becomes the current year, e.g. © {year} Acme Inc.
+   */
+  copyright?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  siteName: string;
+  /**
+   * Browser tab and search result titles. %s is the page's title, e.g. %s | Acme. A page's own SEO title is used as is. The home page uses the site name.
+   */
+  titleTemplate?: string | null;
+  /**
+   * For pages that don't set their own.
+   */
+  defaultDescription?: string | null;
+  /**
+   * Shown when a page is shared, for pages that don't set their own. 1200×630 works everywhere.
+   */
+  defaultImage?: (number | null) | Media;
+  /**
+   * A square PNG, at least 512×512.
+   */
+  favicon?: (number | null) | Media;
+  /**
+   * Turn off for a site that isn’t ready, like a staging copy. Applies on the next rebuild.
+   */
+  allowIndexing?: boolean | null;
+  /**
+   * Defaults to the site name.
+   */
+  organizationName?: string | null;
+  logo?: (number | null) | Media;
+  /**
+   * Full URLs of the organization’s profiles elsewhere.
+   */
+  socialProfiles?:
+    | {
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -936,74 +6810,285 @@ export interface HomeSelect<T extends boolean = true> {
     | T
     | {
         variant?: T;
+        surface?: T;
+        eyebrow?: T;
         heading?: T;
         subheading?: T;
         image?: T;
         cta?:
           | T
           | {
-              label?: T;
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              fixedPage?: T;
               url?: T;
+              label?: T;
+              hash?: T;
+              query?: T;
+              appearance?: T;
             };
       };
   layout?:
     | T
     | {
-        content?:
+        contentLayout?:
           | T
           | {
-              columns?:
+              header?:
                 | T
                 | {
-                    size?: T;
-                    richText?: T;
-                    enableLink?: T;
-                    link?:
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
                       | T
                       | {
-                          label?: T;
-                          url?: T;
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
                         };
-                    id?: T;
+                  };
+              cells?:
+                | T
+                | {
+                    richText?:
+                      | T
+                      | {
+                          width?: T;
+                          content?: T;
+                          links?:
+                            | T
+                            | {
+                                link?:
+                                  | T
+                                  | {
+                                      type?: T;
+                                      newTab?: T;
+                                      reference?: T;
+                                      fixedPage?: T;
+                                      url?: T;
+                                      label?: T;
+                                      hash?: T;
+                                      query?: T;
+                                      appearance?: T;
+                                    };
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    image?:
+                      | T
+                      | {
+                          width?: T;
+                          image?: T;
+                          caption?: T;
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
                   };
               id?: T;
               blockName?: T;
             };
-        featureGrid?:
+        cardGrid?:
           | T
           | {
-              heading?: T;
-              features?:
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              cards?:
+                | T
+                | {
+                    image?: T;
+                    title?: T;
+                    text?: T;
+                    link?:
+                      | T
+                      | {
+                          type?: T;
+                          newTab?: T;
+                          reference?: T;
+                          fixedPage?: T;
+                          url?: T;
+                          hash?: T;
+                          query?: T;
+                        };
+                    id?: T;
+                  };
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        collectionList?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              source?: T;
+              limit?: T;
+              category?: T;
+              picked?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        steps?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              steps?:
                 | T
                 | {
                     title?: T;
                     description?: T;
                     id?: T;
                   };
-              id?: T;
-              blockName?: T;
-            };
-        callToAction?:
-          | T
-          | {
-              heading?: T;
-              text?: T;
-              buttonLabel?: T;
-              buttonUrl?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
               id?: T;
               blockName?: T;
             };
         testimonials?:
           | T
           | {
-              heading?: T;
-              items?:
+              header?:
                 | T
                 | {
-                    quote?: T;
-                    authorName?: T;
-                    authorTitle?: T;
-                    id?: T;
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              layout?: T;
+              testimonials?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
                   };
               id?: T;
               blockName?: T;
@@ -1011,39 +7096,116 @@ export interface HomeSelect<T extends boolean = true> {
         faq?:
           | T
           | {
-              heading?: T;
-              items?:
+              header?:
                 | T
                 | {
-                    question?: T;
-                    answer?: T;
-                    id?: T;
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              faqs?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
                   };
               id?: T;
               blockName?: T;
             };
-        projectGrid?:
+        callToAction?:
           | T
           | {
-              heading?: T;
-              projects?:
+              header?:
                 | T
                 | {
-                    title?: T;
-                    description?: T;
-                    image?: T;
-                    link?: T;
-                    id?: T;
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
                   };
               id?: T;
               blockName?: T;
             };
-        latestPosts?:
+        form?:
           | T
           | {
-              heading?: T;
-              limit?: T;
-              category?: T;
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              form?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1054,8 +7216,970 @@ export interface HomeSelect<T extends boolean = true> {
         title?: T;
         description?: T;
         image?: T;
+        noIndex?: T;
+        canonical?: T;
       };
   _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts-page_select".
+ */
+export interface PostsPageSelect<T extends boolean = true> {
+  title?: T;
+  hero?:
+    | T
+    | {
+        variant?: T;
+        surface?: T;
+        eyebrow?: T;
+        heading?: T;
+        subheading?: T;
+        image?: T;
+        cta?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              fixedPage?: T;
+              url?: T;
+              label?: T;
+              hash?: T;
+              query?: T;
+              appearance?: T;
+            };
+      };
+  layout?:
+    | T
+    | {
+        contentLayout?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              cells?:
+                | T
+                | {
+                    richText?:
+                      | T
+                      | {
+                          width?: T;
+                          content?: T;
+                          links?:
+                            | T
+                            | {
+                                link?:
+                                  | T
+                                  | {
+                                      type?: T;
+                                      newTab?: T;
+                                      reference?: T;
+                                      fixedPage?: T;
+                                      url?: T;
+                                      label?: T;
+                                      hash?: T;
+                                      query?: T;
+                                      appearance?: T;
+                                    };
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    image?:
+                      | T
+                      | {
+                          width?: T;
+                          image?: T;
+                          caption?: T;
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        cardGrid?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              cards?:
+                | T
+                | {
+                    image?: T;
+                    title?: T;
+                    text?: T;
+                    link?:
+                      | T
+                      | {
+                          type?: T;
+                          newTab?: T;
+                          reference?: T;
+                          fixedPage?: T;
+                          url?: T;
+                          hash?: T;
+                          query?: T;
+                        };
+                    id?: T;
+                  };
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        collectionList?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              source?: T;
+              limit?: T;
+              category?: T;
+              picked?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        steps?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              steps?:
+                | T
+                | {
+                    title?: T;
+                    description?: T;
+                    id?: T;
+                  };
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        testimonials?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              layout?: T;
+              testimonials?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        faq?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              faqs?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        callToAction?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        form?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              form?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        noIndex?: T;
+        canonical?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects-page_select".
+ */
+export interface ProjectsPageSelect<T extends boolean = true> {
+  title?: T;
+  hero?:
+    | T
+    | {
+        variant?: T;
+        surface?: T;
+        eyebrow?: T;
+        heading?: T;
+        subheading?: T;
+        image?: T;
+        cta?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              fixedPage?: T;
+              url?: T;
+              label?: T;
+              hash?: T;
+              query?: T;
+              appearance?: T;
+            };
+      };
+  layout?:
+    | T
+    | {
+        contentLayout?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              cells?:
+                | T
+                | {
+                    richText?:
+                      | T
+                      | {
+                          width?: T;
+                          content?: T;
+                          links?:
+                            | T
+                            | {
+                                link?:
+                                  | T
+                                  | {
+                                      type?: T;
+                                      newTab?: T;
+                                      reference?: T;
+                                      fixedPage?: T;
+                                      url?: T;
+                                      label?: T;
+                                      hash?: T;
+                                      query?: T;
+                                      appearance?: T;
+                                    };
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    image?:
+                      | T
+                      | {
+                          width?: T;
+                          image?: T;
+                          caption?: T;
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        cardGrid?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              cards?:
+                | T
+                | {
+                    image?: T;
+                    title?: T;
+                    text?: T;
+                    link?:
+                      | T
+                      | {
+                          type?: T;
+                          newTab?: T;
+                          reference?: T;
+                          fixedPage?: T;
+                          url?: T;
+                          hash?: T;
+                          query?: T;
+                        };
+                    id?: T;
+                  };
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        collectionList?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              source?: T;
+              limit?: T;
+              category?: T;
+              picked?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        steps?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              steps?:
+                | T
+                | {
+                    title?: T;
+                    description?: T;
+                    id?: T;
+                  };
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        testimonials?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              layout?: T;
+              testimonials?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        faq?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              faqs?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        callToAction?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        form?:
+          | T
+          | {
+              header?:
+                | T
+                | {
+                    eyebrow?: T;
+                    layout?: T;
+                    heading?: T;
+                    intro?: T;
+                    links?:
+                      | T
+                      | {
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                label?: T;
+                                hash?: T;
+                                query?: T;
+                                appearance?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              form?: T;
+              section?:
+                | T
+                | {
+                    surface?: T;
+                    anchorId?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        noIndex?: T;
+        canonical?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "header_select".
+ */
+export interface HeaderSelect<T extends boolean = true> {
+  navItems?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              fixedPage?: T;
+              url?: T;
+              label?: T;
+              hash?: T;
+              query?: T;
+            };
+        id?: T;
+      };
+  cta?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        fixedPage?: T;
+        url?: T;
+        label?: T;
+        hash?: T;
+        query?: T;
+        appearance?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footer_select".
+ */
+export interface FooterSelect<T extends boolean = true> {
+  columns?:
+    | T
+    | {
+        heading?: T;
+        links?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    fixedPage?: T;
+                    url?: T;
+                    label?: T;
+                    hash?: T;
+                    query?: T;
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
+  legalLinks?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              fixedPage?: T;
+              url?: T;
+              label?: T;
+              hash?: T;
+              query?: T;
+            };
+        id?: T;
+      };
+  copyright?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  siteName?: T;
+  titleTemplate?: T;
+  defaultDescription?: T;
+  defaultImage?: T;
+  favicon?: T;
+  allowIndexing?: T;
+  organizationName?: T;
+  logo?: T;
+  socialProfiles?:
+    | T
+    | {
+        url?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -1076,9 +8200,4 @@ export interface CollectionsWidget {
  */
 export interface Auth {
   [k: string]: unknown;
-}
-
-
-declare module 'payload' {
-  export interface GeneratedTypes extends Config {}
 }

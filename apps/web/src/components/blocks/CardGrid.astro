@@ -1,0 +1,24 @@
+---
+import CardList from '../primitives/CardList.astro'
+import Container from '../primitives/Container.astro'
+import SectionHeader, { type SectionHeaderData } from './SectionHeader.astro'
+import { resolveLink, type CmsLinkData } from '../../lib/links'
+
+interface Props {
+	header?: SectionHeaderData | null
+	cards?:
+		{ title: string; text?: string | null; image?: unknown; link?: CmsLinkData | null }[] | null
+}
+
+const { header, cards } = Astro.props
+---
+
+<Container>
+	<SectionHeader header={header} class="mb-10" />
+	<CardList
+		cards={(cards ?? []).map(({ link, title, text, image }) => {
+			const target = resolveLink(link)
+			return { title, text, image, href: target?.href, newTab: target?.newTab }
+		})}
+	/>
+</Container>

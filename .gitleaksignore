@@ -1,0 +1,5 @@
+# Findings reviewed and confirmed not to be secrets. gitleaks scans all of
+# history, so a fixed false positive stays listed here by fingerprint.
+
+# A made-up CRON_SECRET in a test, since replaced with a random value.
+5bc91ce47f00aaada8fcaa194ad6c19f335ba942:apps/cms/tests/int/rebuild.int.spec.ts:generic-api-key:55

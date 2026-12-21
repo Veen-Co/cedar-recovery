@@ -1,0 +1,45 @@
+---
+// Who wrote a post and when.
+import MediaImage from '../primitives/MediaImage.astro'
+import type { Author } from 'types'
+
+interface Props {
+	authors: Author[]
+	date?: string | null
+}
+
+const { authors, date } = Astro.props
+const names = new Intl.ListFormat('en').format(authors.map(({ name }) => name))
+// UTC, so the date doesn't depend on where the site is built.
+const shownDate =
+	date &&
+	new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date))
+---
+
+{(names || shownDate) && (
+	<div class="flex items-center gap-3 text-sm text-muted">
+		{authors.some(({ photo }) => photo) && (
+			<div class="flex shrink-0 -space-x-2">
+				{authors.map(({ photo }) => (
+					// The name is right beside it, so describing the photo would repeat it.
+					<MediaImage
+						media={photo}
+						alt=""
+						sizes="2.5rem"
+						cover
+						class="size-10 shrink-0 rounded-full border-2 border-background"
+					/>
+				))}
+			</div>
+		)}
+		<p>
+			{names && (
+				<span>
+					By <span class="font-medium text-foreground">{names}</span>
+				</span>
+			)}
+			{names && shownDate && <span aria-hidden="true"> &middot; </span>}
+			{shownDate && <time datetime={date}>{shownDate}</time>}
+		</p>
+	</div>
+)}

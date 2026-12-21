@@ -1,80 +1,118 @@
 ---
 import Button from '../primitives/Button.astro'
 import Container from '../primitives/Container.astro'
-import { resolveMediaUrl } from '../../lib/payload'
+import MediaImage from '../primitives/MediaImage.astro'
+import { headlineToHtml, type HeadlineData } from '../../lib/headline'
+import { escapeHtml } from '../../lib/html'
+import { imageAttributes } from '../../lib/images'
+import { resolveLink, type CmsLinkData } from '../../lib/links'
+import { surfaceClass } from '../../lib/sections'
 
 // A local structural type rather than importing Post['hero'] | Page['hero'] |
 // Home['hero'] — Payload generates those as independent inline shapes per
 // collection/global, so TypeScript can't see they're structurally identical
-// even though they all come from the same shared heroFields.
+// even though they all come from the same shared heroFields
+// (apps/cms/src/fields/heroFields.ts).
 interface HeroData {
-  variant?: 'default' | 'minimal' | 'imageForward' | null
-  heading?: string | null
-  subheading?: string | null
-  image?: number | { url?: string | null; alt?: string | null } | null
-  cta?: { label?: string | null; url?: string | null } | null
+	variant?: 'textOnly' | 'split' | 'photo' | 'none' | null
+	surface?: string | null
+	eyebrow?: string | null
+	heading?: HeadlineData
+	subheading?: string | null
+	image?: unknown
+	cta?: CmsLinkData | null
 }
 
 interface Props {
-  hero?: HeroData | null
-  // Falls back to this when hero.heading is empty — the document's own
-  // title (Home has none, so this is optional).
-  title?: string
+	hero?: HeroData | null
+	// Falls back to this when hero.heading is empty: the document's own title,
+	// or the site name on the home page.
+	title?: string | null
 }
 
 const { hero, title } = Astro.props
-// Falls back to the document's own title when hero copy is empty. For
-// `default`/`imageForward` this is the big headline; for `minimal` it's
-// the small eyebrow label instead — see the variant branch below.
-const heading = hero?.heading || title
-const subheading = hero?.subheading
-const variant = hero?.variant || 'default'
-// "minimal" is a deliberate per-variant choice to never show an image, even
-// if one happens to be set — see the frontend-convention note in the plan.
-const image = variant === 'minimal' ? undefined : typeof hero?.image === 'object' ? hero.image : undefined
-const imageUrl = resolveMediaUrl(image?.url)
-const ctaLabel = hero?.cta?.label
-const ctaUrl = hero?.cta?.url
-const sideBySide = variant === 'default' && Boolean(imageUrl)
+const chosen = hero?.variant ?? 'textOnly'
+// An image that's since been deleted leaves its layout as text only.
+const variant =
+	(chosen === 'split' || chosen === 'photo') && !imageAttributes(hero?.image) ? 'textOnly' : chosen
+const headingHtml = headlineToHtml(hero?.heading) || escapeHtml(title ?? '')
+const { eyebrow, subheading } = hero ?? {}
+const cta = resolveLink(hero?.cta)
+const label = 'text-base tracking-[-0.24px] text-accent'
+const display = 'font-serif text-[32px] leading-[1.1] tracking-[-0.64px] text-foreground'
 ---
 
-<section class="py-16">
-	<Container>
-		{variant === 'minimal' ? (
-			// heading (title) is still the <h1> — a heading tag doesn't have
-			// to be the biggest text on the page, and a short, scannable
-			// title is more useful to a screen reader or search engine than
-			// a full sentence of prose would be. subheading is styled big
-			// and serif per the design, but stays a <p>.
-			<div class="flex max-w-3xl flex-col items-start gap-6">
-				{heading && <h1 class="text-base tracking-[-0.24px] text-accent">{heading}</h1>}
-				{subheading && (
-					<p class="font-serif text-[32px] leading-[1.1] tracking-[-0.64px] text-foreground">
-						{subheading}
-					</p>
-				)}
-				{ctaLabel && ctaUrl && <Button href={ctaUrl}>{ctaLabel}</Button>}
-			</div>
-		) : (
+{variant === 'none' ? (
+	// Still the page's h1, for screen readers and search engines. Always the
+	// title: a heading kept from another layout is hidden in the CMS too.
+	title && <h1 class="sr-only">{title}</h1>
+) : (
+	<section
+		class:list={
+			variant === 'photo'
+				? 'surface-dark relative isolate flex min-h-[32rem] items-end overflow-hidden py-16'
+				: [surfaceClass(hero?.surface), 'py-16']
+		}
+	>
+		{variant === 'photo' && (
 			<>
-				{variant === 'imageForward' && imageUrl && (
-					<img src={imageUrl} alt={image?.alt ?? ''} class="mb-8 w-full rounded-lg object-cover" />
-				)}
-				<div class:list={['flex flex-col gap-8', sideBySide ? 'md:flex-row md:items-center' : 'items-center text-center']}>
-					<div class:list={[sideBySide ? 'md:w-1/2' : 'max-w-2xl']}>
-						{heading && <h1 class="text-4xl font-semibold">{heading}</h1>}
-						{subheading && <p class="mt-4 text-lg text-muted">{subheading}</p>}
-						{ctaLabel && ctaUrl && (
-							<Button href={ctaUrl} class="mt-6">
-								{ctaLabel}
-							</Button>
-						)}
-					</div>
-					{sideBySide && imageUrl && (
-						<img src={imageUrl} alt={image?.alt ?? ''} class="rounded-lg object-cover md:w-1/2" />
-					)}
-				</div>
+				<MediaImage media={hero?.image} cover priority class="absolute inset-0 -z-20 size-full" />
+				{/* Keeps white text readable on any photo, even a white one. */}
+				<div
+					aria-hidden="true"
+					class="absolute inset-0 -z-10 bg-linear-to-t from-black/85 via-black/70 to-black/60"
+				/>
 			</>
 		)}
-	</Container>
-</section>
+		{/* Cedar's design: a short title as a small orange label, then the subheading as
+		    the big line. The title is still the h1. Without a subheading, the title is big. */}
+		{variant === 'textOnly' && (
+			<Container class="w-full">
+				<div class="flex max-w-3xl flex-col items-start gap-6">
+					{eyebrow && <p class="text-sm text-muted">{eyebrow}</p>}
+					{headingHtml && <h1 class={subheading ? label : display} set:html={headingHtml} />}
+					{subheading && <p class:list={[display, 'whitespace-pre-line']}>{subheading}</p>}
+					{cta?.label && (
+						<Button href={cta.href} variant={cta.appearance} newTab={cta.newTab}>
+							{cta.label}
+						</Button>
+					)}
+				</div>
+			</Container>
+		)}
+		{variant !== 'textOnly' && (
+			<Container
+				class={variant === 'split' ? 'grid gap-8 md:grid-cols-2 md:items-center' : 'w-full'}
+			>
+				<div class="max-w-2xl">
+					{eyebrow && <p class="mb-2 text-sm font-medium text-primary">{eyebrow}</p>}
+					{headingHtml && <h1 class="text-4xl font-semibold text-balance" set:html={headingHtml} />}
+					{subheading && (
+						<p
+							class:list={[
+								'mt-4 text-lg whitespace-pre-line',
+								// Muted text isn't readable over every photo.
+								variant !== 'photo' && 'text-muted',
+							]}
+						>
+							{subheading}
+						</p>
+					)}
+					{cta?.label && (
+						<Button href={cta.href} variant={cta.appearance} newTab={cta.newTab} class="mt-6">
+							{cta.label}
+						</Button>
+					)}
+				</div>
+				{variant === 'split' && (
+					<MediaImage
+						media={hero?.image}
+						sizes="(min-width: 72rem) 34rem, (min-width: 48rem) 50vw, 100vw"
+						priority
+						class="h-auto w-full rounded-lg"
+					/>
+				)}
+			</Container>
+		)}
+	</section>
+)}

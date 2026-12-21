@@ -1,0 +1,134 @@
+---
+// The site's one carousel, on Embla (https://www.embla-carousel.com). Put
+// CarouselSlide inside it. Every block that needs a carousel uses this rather
+// than Embla itself, so behavior and accessibility are fixed in one place.
+//
+// Before its script runs it's a plain row that swipes and scrolls, so nothing
+// is hidden if the script is slow or blocked. No autoplay: that needs a pause
+// button and has to respect reduced motion.
+interface Props {
+	/** What the carousel holds, for screen readers, e.g. "Testimonials". */
+	label: string
+	/** Go back to the start after the last slide. */
+	loop?: boolean
+	class?: string
+}
+
+const { label, loop = false, class: className } = Astro.props
+const button =
+	'flex size-10 items-center justify-center rounded-full border border-border hover:bg-border/20 disabled:opacity-40'
+---
+
+<div
+	role="region"
+	aria-roledescription="carousel"
+	aria-label={label}
+	data-carousel
+	data-loop={loop ? '' : undefined}
+	class={className}
+>
+	<div data-viewport tabindex="0" role="group" aria-label={`${label}, slides`}>
+		<div class="-ml-6 flex" data-track>
+			<slot />
+		</div>
+	</div>
+	<div class="mt-8 hidden items-center justify-between gap-6" data-controls>
+		<div class="-ml-2 flex items-center" data-dots></div>
+		<div class="flex gap-2">
+			<button type="button" class={button} aria-label="Previous slide" data-prev>
+				<span aria-hidden="true">&larr;</span>
+			</button>
+			<button type="button" class={button} aria-label="Next slide" data-next>
+				<span aria-hidden="true">&rarr;</span>
+			</button>
+		</div>
+	</div>
+</div>
+
+<style>
+	[data-viewport] {
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+	}
+	[data-ready] [data-viewport] {
+		overflow: hidden;
+		scroll-snap-type: none;
+	}
+	[data-ready] [data-track] {
+		touch-action: pan-y pinch-zoom;
+	}
+	[data-ready][data-scrolls] [data-controls] {
+		display: flex;
+	}
+	/* Dots are made by the script, so these can't be scoped to this file. */
+	[data-dots] :global(button) {
+		/* A small dot in a 24px target, the least that's easy to tap. */
+		padding: 0.5rem;
+	}
+	[data-dots] :global(button::after) {
+		content: '';
+		display: block;
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 9999px;
+		background: var(--color-muted);
+	}
+	[data-dots] :global(button[aria-current]::after) {
+		width: 1.25rem;
+		background: var(--color-foreground);
+	}
+</style>
+
+<script>
+	import EmblaCarousel from 'embla-carousel'
+
+	const jump = matchMedia('(prefers-reduced-motion: reduce)')
+
+	for (const root of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
+		const find = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`)!
+		const viewport = find('viewport')
+		const dots = find('dots')
+		const prev = find<HTMLButtonElement>('prev')
+		const next = find<HTMLButtonElement>('next')
+
+		root.dataset.ready = ''
+		// It no longer scrolls on its own, so it's no longer a stop for the keyboard.
+		viewport.scrollLeft = 0
+		viewport.removeAttribute('tabindex')
+
+		const embla = EmblaCarousel(viewport, { align: 'start', loop: 'loop' in root.dataset })
+		embla.slideNodes().forEach((slide, index, all) => {
+			slide.setAttribute('aria-label', `${index + 1} of ${all.length}`)
+		})
+
+		const update = () => {
+			const selected = embla.selectedScrollSnap()
+			;[...dots.children].forEach((dot, index) => {
+				if (index === selected) dot.setAttribute('aria-current', 'true')
+				else dot.removeAttribute('aria-current')
+			})
+			prev.disabled = !embla.canScrollPrev()
+			next.disabled = !embla.canScrollNext()
+		}
+		// How many stops there are depends on how many slides fit, so on width.
+		const build = () => {
+			const stops = embla.scrollSnapList()
+			root.toggleAttribute('data-scrolls', stops.length > 1)
+			dots.replaceChildren(
+				...stops.map((_, index) => {
+					const dot = document.createElement('button')
+					dot.type = 'button'
+					dot.setAttribute('aria-label', `Go to slide ${index + 1}`)
+					dot.addEventListener('click', () => embla.scrollTo(index, jump.matches))
+					return dot
+				}),
+			)
+			update()
+		}
+
+		prev.addEventListener('click', () => embla.scrollPrev(jump.matches))
+		next.addEventListener('click', () => embla.scrollNext(jump.matches))
+		embla.on('select', update).on('reInit', build)
+		build()
+	}
+</script>

@@ -1,16 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import Hero from '../components/blocks/Hero.astro'
-import PostGrid from '../components/blocks/PostGrid.astro'
+import PostGrid from '../components/cedar/PostGrid.astro'
 import PageBlockRenderer from '../components/blocks/PageBlockRenderer.astro'
-import { getHome, resolveMediaUrl } from '../lib/payload'
+import { getHome, getSiteSettings } from '../lib/payload'
 
-const home = await getHome()
-const metaImage = resolveMediaUrl(typeof home.meta?.image === 'object' ? home.meta.image?.url : undefined)
+const [home, settings] = await Promise.all([getHome(), getSiteSettings()])
 ---
 
-<Layout title={home.meta?.title || 'Home'} description={home.meta?.description ?? undefined} image={metaImage}>
-	<Hero hero={home.hero} />
+<Layout home meta={home.meta}>
+	<Hero hero={home.hero} title={settings.siteName} />
 	<PostGrid />
 	{home.layout && home.layout.length > 0 && <PageBlockRenderer blocks={home.layout} />}
 </Layout>
