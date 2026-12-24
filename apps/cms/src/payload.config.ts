@@ -62,6 +62,13 @@ if (process.env.VERCEL && !useS3) {
   throw new Error('Set S3_BUCKET and the AWS_* variables: Vercel cannot store uploads on disk.')
 }
 
+// The admin sidebar, kept in one place so it reads as one list. Groups appear
+// in the order they're first used below, and inside a group Payload lists the
+// collections first, then the globals: Home sits under Pages and Utility Pages.
+// Reordering only changes the admin, not the database.
+const inGroup = <T extends { admin?: object }>(group: string, configs: T[]): T[] =>
+  configs.map((config) => ({ ...config, admin: { ...config.admin, group } }))
+
 export default buildConfig({
   admin: {
     user: Users.slug,
@@ -70,22 +77,19 @@ export default buildConfig({
     },
   },
   collections: [
-    Users,
-    Media,
-    Documents,
-    Categories,
-    Posts,
-    Pages,
-    UtilityPages,
-    Projects,
-    Authors,
-    FAQs,
-    Testimonials,
-    Forms,
-    FormSubmissions,
-    Redirects,
+    ...inGroup('Pages', [Pages, UtilityPages]),
+    ...inGroup('Posts', [Posts, Categories, Authors]),
+    ...inGroup('Projects', [Projects]),
+    ...inGroup('Files', [Media, Documents]),
+    ...inGroup('Shared content', [FAQs, Testimonials]),
+    ...inGroup('Forms', [Forms, FormSubmissions]),
+    ...inGroup('Site', [Redirects]),
+    ...inGroup('Admin', [Users]),
   ].map(hideUnused),
-  globals: [Home, PostsPage, ProjectsPage, Header, Footer, SiteSettings].map(hideUnused),
+  globals: [
+    ...inGroup('Pages', [Home, PostsPage, ProjectsPage]),
+    ...inGroup('Site', [Header, Footer, SiteSettings]),
+  ].map(hideUnused),
   editor: bodyEditor(),
   email: emailAdapter(),
   csrf: trustedOrigins,

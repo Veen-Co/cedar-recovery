@@ -9,7 +9,6 @@ export const FAQs: CollectionConfig = {
   labels: { singular: 'FAQ', plural: 'FAQs' },
   ...publishing,
   admin: {
-    group: 'Shared content',
     useAsTitle: 'question',
     defaultColumns: ['question', '_status', 'updatedAt'],
     description: 'Changing an answer here changes it on every page that shows it.',

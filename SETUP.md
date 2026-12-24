@@ -187,7 +187,7 @@ When a page that a link points at is deleted or unpublished, the site drops the 
 
 ## Page types and links
 
-**Page types.** `Pages`, `Utility Pages`, `Projects` and `Posts` are all built by `createPageType()` (`apps/cms/src/collections/createPageType.ts`), and any new routable content type should be too. It sets up the publish rules (contributors draft, editors publish), the rebuild hooks, drafts and versions, and the tabs: Hero (title, slug, hero), Content (`contentFields`, then the `layout` blocks), any extra `tabs`, and SEO. `hero: false` drops the hero group and calls the first tab "Page" instead. The SEO tab is added by the factory itself, so a new page type needs no change to the SEO plugin's config. Pages there's only one of, at a fixed URL, are globals built by `createPageGlobal()` (`apps/cms/src/globals/createPageGlobal.ts`), with the same tabs and publish rules. They get their SEO tab from the plugin's `globals` list in `payload.config.ts`, so add a new one there.
+**Page types.** `Pages`, `Utility Pages`, `Projects` and `Posts` are all built by `createPageType()` (`apps/cms/src/collections/createPageType.ts`), and any new routable content type should be too. It sets up the publish rules (contributors draft, editors publish), the rebuild hooks, drafts and versions, and the tabs: Hero (title, slug, hero), Content (`contentFields`, then the `layout` blocks), any extra `tabs`, and SEO. `hero: false` drops the hero group and calls the first tab "Page" instead. The SEO tab is added by the factory itself, so a new page type needs no change to the SEO plugin's config. Pages there's only one of, at a fixed URL, are globals built by `createPageGlobal()` (`apps/cms/src/globals/createPageGlobal.ts`), with the same tabs and publish rules. They get their SEO tab from the plugin's `globals` list in `payload.config.ts`, so add a new one there. Add any new collection or global to the admin sidebar there too, inside one of the `inGroup()` lists: where it sits in those lists is where editors find it.
 
 | Collection | URL | Content |
 | --- | --- | --- |
@@ -326,6 +326,8 @@ Recipients can be any inbox, Gmail included. Replying to a notification writes t
 ## Home: Global vs. Pages doc
 
 `Home`, like the two list pages, is a Payload Global, not a `Pages` document with a reserved slug — decided deliberately. A Global gets its own independent field schema, so if the homepage ever needs content beyond the shared block library (home-exclusive block types, bespoke fields), those stay real CMS-editable fields. Folded into `Pages`, every document shares one schema — anything homepage-only would need hacky `admin.condition` tricks or end up hardcoded directly in `index.astro` instead of editable in `/admin`. Astro's per-route templating can render the same data differently, but it can't originate data a schema doesn't capture.
+
+In the admin, Home still sits with the pages, not under a separate "Globals" heading: the sidebar groups by `admin.group`, which `inGroup()` in `payload.config.ts` sets for collections and globals alike. Inside a group Payload always lists collections before globals, so Home comes after Pages and Utility Pages. Putting it first would take a custom nav component.
 
 If a given project's homepage genuinely never diverges from the shared blocks, simplifying to a `Pages` doc with slug `home` is a reasonable trade for that project — see step 5 in "Starting a new project from the template."
 

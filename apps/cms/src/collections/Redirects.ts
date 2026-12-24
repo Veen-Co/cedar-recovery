@@ -23,7 +23,6 @@ export const Redirects: CollectionConfig = {
   admin: {
     useAsTitle: 'from',
     defaultColumns: ['from', 'to.type', 'updatedAt'],
-    group: 'Site',
     description: 'Takes effect on the next rebuild.',
   },
   access: {

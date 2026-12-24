@@ -9,7 +9,6 @@ export const FormSubmissions: CollectionConfig = {
   slug: 'form-submissions',
   labels: { singular: 'Submission', plural: 'Submissions' },
   admin: {
-    group: 'Forms',
     useAsTitle: 'from',
     defaultColumns: ['from', 'formTitle', 'emailStatus', 'createdAt'],
     description: 'Kept until someone deletes them.',

@@ -8,7 +8,6 @@ import { triggerDeployGlobalAlways } from '../hooks/triggerDeploy'
 // make one.
 export const Header: GlobalConfig = {
   slug: 'header',
-  admin: { group: 'Site' },
   access: {
     read: () => true,
     update: isEditorOrAdmin,

@@ -7,7 +7,6 @@ export const Testimonials: CollectionConfig = {
   slug: 'testimonials',
   ...publishing,
   admin: {
-    group: 'Shared content',
     useAsTitle: 'name',
     defaultColumns: ['name', 'title', '_status', 'updatedAt'],
     description: 'Changing a quote here changes it on every page that shows it.',

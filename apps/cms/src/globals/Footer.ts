@@ -6,7 +6,6 @@ import { triggerDeployGlobalAlways } from '../hooks/triggerDeploy'
 
 export const Footer: GlobalConfig = {
   slug: 'footer',
-  admin: { group: 'Site' },
   access: {
     read: () => true,
     update: isEditorOrAdmin,

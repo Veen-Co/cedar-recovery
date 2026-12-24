@@ -8,7 +8,6 @@ export const Authors: CollectionConfig = {
   slug: 'authors',
   ...publishing,
   admin: {
-    group: 'Shared content',
     useAsTitle: 'name',
     defaultColumns: ['name', 'role', '_status', 'updatedAt'],
     description: 'Changing an author here changes them on every post they wrote.',

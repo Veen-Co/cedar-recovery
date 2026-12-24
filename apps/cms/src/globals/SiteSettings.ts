@@ -10,7 +10,6 @@ import { triggerDeployGlobalAlways } from '../hooks/triggerDeploy'
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: 'Site Settings',
-  admin: { group: 'Site' },
   access: {
     read: () => true,
     update: isEditorOrAdmin,

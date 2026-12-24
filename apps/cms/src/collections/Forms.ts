@@ -27,7 +27,6 @@ export const Forms: CollectionConfig = {
   slug: 'forms',
   ...publishing,
   admin: {
-    group: 'Forms',
     useAsTitle: 'title',
     defaultColumns: ['title', '_status', 'updatedAt'],
     description: 'Put a form on a page with the Form section.',
