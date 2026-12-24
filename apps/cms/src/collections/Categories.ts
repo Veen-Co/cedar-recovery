@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { slugField } from 'payload'
+import { isEditorOrAdmin } from '../access/roles'
 import { triggerDeployAfterDelete, triggerDeployAlways } from '../hooks/triggerDeploy'
 
 export const Categories: CollectionConfig = {
@@ -9,9 +10,12 @@ export const Categories: CollectionConfig = {
   },
   access: {
     read: () => true,
+    // No drafts here, so every save is live. Contributors only pick from these.
+    create: isEditorOrAdmin,
+    update: isEditorOrAdmin,
+    delete: isEditorOrAdmin,
   },
   hooks: {
-    // No drafts on Categories — every save is already live.
     afterChange: [triggerDeployAlways],
     afterDelete: [triggerDeployAfterDelete],
   },

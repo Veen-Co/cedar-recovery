@@ -1,45 +1,22 @@
 packages:
-  - "apps/*"
-  - "packages/*"
+  - 'apps/*'
+  - 'packages/*'
 allowBuilds:
   esbuild: true
   unrs-resolver: true
-minimumReleaseAgeExclude:
-  - '@payloadcms/db-postgres@3.93.0'
-  - '@payloadcms/drizzle@3.93.0'
-  - '@payloadcms/graphql@3.93.0'
-  - '@payloadcms/next@3.93.0'
-  - '@payloadcms/richtext-lexical@3.93.0'
-  - '@payloadcms/translations@3.93.0'
-  - '@payloadcms/ui@3.93.0'
-  - payload@3.93.0
-  - '@payloadcms/plugin-cloud-storage@3.93.0'
-  - '@payloadcms/storage-s3@3.93.0'
-  - '@payloadcms/email-resend@3.93.0'
-  - '@payloadcms/plugin-seo@3.93.0'
-# Security overrides. Each one only applies while a parent pins an affected
-# version (the `@<x` selector), so it goes inert on its own once the parent
-# upgrades — delete the entry then. Re-check with `pnpm audit --prod`.
+# Security floors for transitive deps whose parents pin a vulnerable version.
+# Drop an entry once `pnpm why <pkg>` shows the parent has moved past it.
 overrides:
-  # monaco-editor (Payload admin's code editor) pins dompurify at exactly
-  # 3.4.8; fixed in 3.4.17 (same minor line). Monaco isn't instantiated unless
-  # a schema uses a `code`/`json` field, which this project doesn't.
-  'dompurify@<3.4.17': ^3.4.17
-  # @tailwindcss/typography pins 6.0.10 exactly; build-time CSS parsing only.
-  'postcss-selector-parser@<6.1.5': ^6.1.5
-
-# Audit policy — read by `pnpm audit` locally and by
-# .github/workflows/security-audit.yml. `level` is what counts as failing.
-# `ignore` is the accepted-risk register: an entry needs a reason and a
-# trigger for revisiting it. A red audit is never fixed by raising `level`.
-audit:
-  level: high
-  ignore:
-    # happy-dom (2 advisories). Pulled in by @payloadcms/richtext-lexical ->
-    # @lexical/headless, which pins ^20.9.0; the fix is in 21.x, a major we
-    # can't force under Payload's core rich-text path. Both need happy-dom to
-    # parse *untrusted* HTML server-side; this app doesn't (editors are
-    # authenticated, no HTML-import features). Revisit when Payload/Lexical
-    # bump happy-dom: check `pnpm why happy-dom`, or on the Payload 4 upgrade.
-    - GHSA-834v-8h66-3h79
-    - GHSA-c8p4-j97h-3vg8
+  dompurify: ^3.5.0
+  '@tailwindcss/typography>postcss-selector-parser': ^6.1.5
+  happy-dom: ^21.0.4
+  # svgo (through Astro) still asks for css-select 6, which wants domutils 3.
+  # css-select only uses domutils for its default adapter, and svgo always
+  # passes its own, so the fixed domutils 4 is safe here.
+  'css-select@6>domutils': ^4.1.2
+peerDependencyRules:
+  allowedVersions:
+    # Vite 8 (used by Vitest) treats esbuild as optional and doesn't need it.
+    # pnpm offers it the esbuild 0.25 that drizzle-kit brings in, which is
+    # below Vite's range and would otherwise warn on every install.
+    vite>esbuild: '0.25'

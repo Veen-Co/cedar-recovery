@@ -1,0 +1,77 @@
+---
+// The heading area a section opens with (apps/cms/src/fields/sectionHeader.ts).
+// Shared: every block, the template's or a site's, can start with it.
+import Button from '../primitives/Button.astro'
+import { headlineToHtml, type HeadlineData } from '../../lib/headline'
+import { resolveLink, type CmsLinkData } from '../../lib/links'
+
+export interface SectionHeaderData {
+	eyebrow?: string | null
+	layout?: 'left' | 'center' | 'right' | 'split' | null
+	heading?: HeadlineData
+	intro?: string | null
+	links?: { link?: CmsLinkData | null }[] | null
+}
+
+interface Props {
+	header?: SectionHeaderData | null
+	/** Larger type, for a section that is only a header. */
+	large?: boolean
+	class?: string
+}
+
+const { header, large = false, class: className } = Astro.props
+const links = (header?.links ?? [])
+	.map((row) => resolveLink(row.link))
+	.filter((link) => link !== null)
+const headingHtml = headlineToHtml(header?.heading)
+const { eyebrow, intro } = header ?? {}
+const hasAside = Boolean(intro || links.length)
+// With nothing to put beside the heading, split is just left.
+const layout = header?.layout === 'split' && !hasAside ? 'left' : (header?.layout ?? 'left')
+const split = layout === 'split'
+---
+
+{(eyebrow || headingHtml || hasAside) && (
+	<header
+		class:list={[
+			split ? 'grid gap-6 md:grid-cols-2 md:gap-12' : 'max-w-2xl',
+			layout === 'center' && 'mx-auto text-center',
+			layout === 'right' && 'ml-auto text-right',
+			className,
+		]}
+	>
+		{(eyebrow || headingHtml) && (
+			<div>
+				{eyebrow && <p class="mb-2 text-sm font-medium text-primary">{eyebrow}</p>}
+				{headingHtml && (
+					<h2
+						class:list={['font-semibold text-balance', large ? 'text-4xl' : 'text-3xl']}
+						set:html={headingHtml}
+					/>
+				)}
+			</div>
+		)}
+		{hasAside && (
+			<div class:list={[!split && (eyebrow || headingHtml) && 'mt-4']}>
+				{intro && <p class="text-lg whitespace-pre-line text-muted">{intro}</p>}
+				{links.length > 0 && (
+					<div
+						class:list={[
+							'flex flex-wrap gap-3',
+							intro && 'mt-6',
+							layout === 'center' && 'justify-center',
+							layout === 'right' && 'justify-end',
+						]}
+					>
+						{links.map((link) => (
+							<Button href={link.href} variant={link.appearance} newTab={link.newTab}>
+								{link.label}
+							</Button>
+						))}
+					</div>
+				)}
+			</div>
+		)}
+	</header>
+)}

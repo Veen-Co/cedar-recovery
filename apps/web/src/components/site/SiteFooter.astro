@@ -1,0 +1,63 @@
+---
+import Container from '../primitives/Container.astro'
+import { newTabAttrs, resolveLink } from '../../lib/links'
+import { getFooter } from '../../lib/payload'
+
+const footer = await getFooter()
+const resolveAll = (rows?: { link?: Parameters<typeof resolveLink>[0] }[] | null) =>
+	(rows ?? []).map((row) => resolveLink(row.link)).filter((link) => link !== null)
+const columns = (footer.columns ?? [])
+	.map((column) => ({ heading: column.heading, links: resolveAll(column.links) }))
+	.filter((column) => column.heading || column.links.length > 0)
+const legalLinks = resolveAll(footer.legalLinks)
+// Rendered at build time, so the year updates with each rebuild.
+const copyright = footer.copyright?.replaceAll('{year}', String(new Date().getFullYear()))
+---
+
+<footer class="mt-16 border-t border-border py-12 text-sm">
+	<Container>
+		{columns.length > 0 && (
+			<div class="grid gap-8 sm:grid-cols-2 md:grid-cols-4">
+				{columns.map((column) => (
+					<div>
+						{column.heading && <h2 class="font-medium">{column.heading}</h2>}
+						<ul class="mt-3 space-y-2">
+							{column.links.map((link) => (
+								<li>
+									<a
+										href={link.href}
+										{...newTabAttrs(link.newTab)}
+										class="text-muted hover:underline"
+									>
+										{link.label}
+									</a>
+								</li>
+							))}
+						</ul>
+					</div>
+				))}
+			</div>
+		)}
+		{(legalLinks.length > 0 || copyright) && (
+			<div
+				class:list={[
+					'flex flex-wrap items-center justify-between gap-4 text-muted',
+					columns.length > 0 && 'mt-10',
+				]}
+			>
+				{copyright && <p>{copyright}</p>}
+				{legalLinks.length > 0 && (
+					<ul class="flex flex-wrap gap-x-6 gap-y-2">
+						{legalLinks.map((link) => (
+							<li>
+								<a href={link.href} {...newTabAttrs(link.newTab)} class="hover:underline">
+									{link.label}
+								</a>
+							</li>
+						))}
+					</ul>
+				)}
+			</div>
+		)}
+	</Container>
+</footer>

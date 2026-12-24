@@ -1,6 +1,20 @@
-import type { Category, Home, Page, Post } from 'types'
+import type {
+  Category,
+  Footer,
+  Header,
+  Home,
+  Page,
+  Post,
+  PostsPage,
+  Project,
+  ProjectsPage,
+  SiteSetting,
+  UtilityPage,
+} from 'types'
 
-const PAYLOAD_URL = import.meta.env.PAYLOAD_URL || 'http://localhost:3000'
+import { PAYLOAD_URL } from './cms'
+
+export { resolveMediaUrl } from './cms'
 
 interface PayloadListResponse<T> {
   docs: T[]
@@ -14,43 +28,38 @@ async function payloadFetch<T>(path: string): Promise<T> {
   return res.json()
 }
 
-export async function getPosts(options: { categoryId?: number; limit?: number } = {}): Promise<Post[]> {
-  const { categoryId, limit = 100 } = options
-  const where = categoryId ? `&where[categories][in]=${categoryId}` : ''
-  const { docs } = await payloadFetch<PayloadListResponse<Post>>(
-    `/posts?sort=-publishedDate&depth=2&limit=${limit}${where}`,
-  )
-  return docs
+export interface ListOptions {
+  /** How many. Default: all of them. */
+  limit?: number
+  /** Only these, in this order. Any that aren't published are left out. */
+  ids?: number[]
 }
 
-export async function getPostBySlug(slug: string): Promise<Post | null> {
-  const { docs } = await payloadFetch<PayloadListResponse<Post>>(
-    `/posts?where[slug][equals]=${encodeURIComponent(slug)}&depth=2&limit=1`,
+async function getList<T extends { id: number }>(
+  path: string,
+  { limit = 0, ids }: ListOptions,
+): Promise<T[]> {
+  const only = ids ? `&where[id][in]=${ids.join(',')}` : ''
+  const { docs } = await payloadFetch<PayloadListResponse<T>>(
+    `${path}&depth=2&limit=${ids ? 0 : limit}${only}`,
   )
-  return docs[0] ?? null
+  return ids ? ids.flatMap((id) => docs.find((doc) => doc.id === id) ?? []) : docs
 }
 
-// Posts sharing a category with `post`, excluding itself. Falls back to the
-// latest other posts when there's no category overlap (or `post` has no
-// categories at all), so the "You May Also Like" sidebar section isn't just
-// empty on a lightly-categorized site.
-export async function getRelatedPosts(post: Post, limit = 3): Promise<Post[]> {
-  const categoryIds = (post.categories ?? [])
-    .map((category) => (typeof category === 'object' ? category.id : category))
-    .filter((id): id is number => typeof id === 'number')
-
-  if (categoryIds.length > 0) {
-    const { docs } = await payloadFetch<PayloadListResponse<Post>>(
-      `/posts?sort=-publishedDate&depth=2&limit=${limit}&where[categories][in]=${categoryIds.join(',')}&where[id][not_equals]=${post.id}`,
-    )
-    if (docs.length > 0) return docs
-  }
-
-  const { docs } = await payloadFetch<PayloadListResponse<Post>>(
-    `/posts?sort=-publishedDate&depth=2&limit=${limit}&where[id][not_equals]=${post.id}`,
+/** Newest first. */
+export const getPosts = ({ categoryId, ...options }: ListOptions & { categoryId?: number } = {}) =>
+  getList<Post>(
+    `/posts?sort=-publishedDate${categoryId ? `&where[categories][in]=${categoryId}` : ''}`,
+    options,
   )
-  return docs
-}
+
+/** Newest first. */
+export const getProjects = (options: ListOptions = {}) =>
+  getList<Project>('/projects?sort=-createdAt', options)
+
+/** The populated documents in a relationship. Unpublished ones come back as bare IDs. */
+export const published = <T extends { id: number }>(refs?: (number | T)[] | null): T[] =>
+  (refs ?? []).filter((ref) => typeof ref === 'object')
 
 export async function getCategories(): Promise<Category[]> {
   const { docs } = await payloadFetch<PayloadListResponse<Category>>(
@@ -59,26 +68,35 @@ export async function getCategories(): Promise<Category[]> {
   return docs
 }
 
-export async function getPages(): Promise<Page[]> {
-  const { docs } = await payloadFetch<PayloadListResponse<Page>>('/pages?depth=2&limit=100')
+// Every published document, for getStaticPaths. limit=0 with pagination off
+// returns all of them rather than Payload's default first 10.
+async function getAll<T>(collection: string): Promise<T[]> {
+  const { docs } = await payloadFetch<PayloadListResponse<T>>(
+    `/${collection}?depth=2&limit=0&pagination=false`,
+  )
   return docs
 }
 
-export async function getPageBySlug(slug: string): Promise<Page | null> {
-  const { docs } = await payloadFetch<PayloadListResponse<Page>>(
-    `/pages?where[slug][equals]=${encodeURIComponent(slug)}&depth=2&limit=1`,
-  )
-  return docs[0] ?? null
+export const getPages = () => getAll<Page>('pages')
+export const getUtilityPages = () => getAll<UtilityPage>('utility-pages')
+
+// Pages there's one of. Empty until first published, so treat every field as
+// optional.
+export const getHome = () => payloadFetch<Partial<Home>>('/globals/home?depth=2')
+export const getPostsPage = () => payloadFetch<Partial<PostsPage>>('/globals/posts-page?depth=2')
+export const getProjectsPage = () =>
+  payloadFetch<Partial<ProjectsPage>>('/globals/projects-page?depth=2')
+
+// Site-wide data every page's layout needs. A build fetches it once, not once
+// per page. `astro dev` is one long-running process, so there it's fetched
+// fresh for each page, or edits in the CMS wouldn't show until a restart.
+const once = <T>(load: () => Promise<T>) => {
+  let promise: Promise<T> | undefined
+  return () => (import.meta.env.DEV ? load() : (promise ??= load()))
 }
 
-export async function getHome(): Promise<Home> {
-  return payloadFetch<Home>('/globals/home?depth=2')
-}
-
-// Payload's Media.url is relative (e.g. "/api/media/file/x.jpg") — meant to
-// be resolved against the CMS's own origin, not the Astro site's. Every
-// place rendering a Media object's url must go through this.
-export function resolveMediaUrl(url?: string | null): string | undefined {
-  if (!url) return undefined
-  return url.startsWith('/') ? `${PAYLOAD_URL}${url}` : url
-}
+export const getSiteSettings = once(() =>
+  payloadFetch<SiteSetting>('/globals/site-settings?depth=1'),
+)
+export const getHeader = once(() => payloadFetch<Header>('/globals/header?depth=1'))
+export const getFooter = once(() => payloadFetch<Footer>('/globals/footer?depth=1'))

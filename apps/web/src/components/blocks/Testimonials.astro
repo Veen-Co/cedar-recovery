@@ -1,29 +1,39 @@
 ---
+import Carousel from '../primitives/Carousel.astro'
+import CarouselSlide from '../primitives/CarouselSlide.astro'
 import Container from '../primitives/Container.astro'
+import Quote from './Quote.astro'
+import SectionHeader, { type SectionHeaderData } from './SectionHeader.astro'
+import { published } from '../../lib/payload'
+import type { Testimonial } from 'types'
 
 interface Props {
-  heading?: string | null
-  items?: { quote: string; authorName: string; authorTitle?: string | null }[] | null
+	header?: SectionHeaderData | null
+	layout?: 'grid' | 'carousel' | null
+	testimonials?: (number | Testimonial)[] | null
 }
 
-const { heading, items } = Astro.props
+const { header, layout, testimonials } = Astro.props
+const quotes = published(testimonials)
 ---
 
-<section class="py-16">
+{quotes.length > 0 && (
 	<Container>
-		{heading && <h2 class="text-center text-2xl font-semibold">{heading}</h2>}
-		<div class:list={['grid gap-8 md:grid-cols-2', heading && 'mt-10']}>
-			{
-				items?.map((item) => (
-					<figure class="rounded-lg border border-border p-6">
-						<blockquote class="text-lg">&ldquo;{item.quote}&rdquo;</blockquote>
-						<figcaption class="mt-4 text-sm text-muted">
-							{item.authorName}
-							{item.authorTitle && `, ${item.authorTitle}`}
-						</figcaption>
-					</figure>
-				))
-			}
-		</div>
+		<SectionHeader header={header} class="mb-10" />
+		{layout === 'carousel' ? (
+			<Carousel label="Testimonials">
+				{quotes.map((quote) => (
+					<CarouselSlide class="md:basis-1/2">
+						<Quote {...quote} />
+					</CarouselSlide>
+				))}
+			</Carousel>
+		) : (
+			<div class="grid gap-6 md:grid-cols-2">
+				{quotes.map((quote) => (
+					<Quote {...quote} />
+				))}
+			</div>
+		)}
 	</Container>
-</section>
+)}

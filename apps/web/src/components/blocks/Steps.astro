@@ -1,0 +1,26 @@
+---
+import Container from '../primitives/Container.astro'
+import SectionHeader, { type SectionHeaderData } from './SectionHeader.astro'
+
+interface Props {
+	header?: SectionHeaderData | null
+	steps?: { title: string; description?: string | null }[] | null
+}
+
+const { header, steps } = Astro.props
+---
+
+<Container>
+	<SectionHeader header={header} class="mb-10" />
+	<ol class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+		{steps?.map((step, index) => (
+			<li class="border-t border-border pt-4">
+				<span class="text-sm font-medium text-muted" aria-hidden="true">
+					{String(index + 1).padStart(2, '0')}
+				</span>
+				<h3 class="mt-2 font-medium">{step.title}</h3>
+				{step.description && <p class="mt-2 whitespace-pre-line text-muted">{step.description}</p>}
+			</li>
+		))}
+	</ol>
+</Container>

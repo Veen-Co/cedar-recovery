@@ -5,10 +5,17 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "lint": "turbo run lint",
-    "typecheck": "turbo run typecheck"
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down --volumes && docker compose up -d --wait"
   },
   "devDependencies": {
-    "turbo": "^2.11.10"
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "turbo": "^2.11.14"
   },
-  "packageManager": "pnpm@12.3.4"
+  "packageManager": "pnpm@12.30.1"
 }

@@ -1,0 +1,26 @@
+---
+import Button from '../../primitives/Button.astro'
+import Prose from '../../primitives/Prose.astro'
+import { lexicalToHtml, type SerializedLexicalState } from '../../../lib/lexicalToHtml'
+import { resolveLink, type CmsLinkData } from '../../../lib/links'
+import { resolveMediaUrl } from '../../../lib/payload'
+
+interface Props {
+	content?: SerializedLexicalState | null
+	links?: { link?: CmsLinkData | null }[] | null
+}
+
+const { content, links } = Astro.props
+const resolved = (links ?? []).map((row) => resolveLink(row.link)).filter((link) => link !== null)
+---
+
+{content && <Prose set:html={lexicalToHtml(content, resolveMediaUrl)} />}
+{resolved.length > 0 && (
+	<div class="mt-6 flex flex-wrap gap-3">
+		{resolved.map((link) => (
+			<Button href={link.href} variant={link.appearance} newTab={link.newTab}>
+				{link.label}
+			</Button>
+		))}
+	</div>
+)}

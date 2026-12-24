@@ -1,28 +1,40 @@
 ---
 import PostLayout from '../../layouts/PostLayout.astro'
+import AuthorBios from '../../components/posts/AuthorBios.astro'
 import Prose from '../../components/primitives/Prose.astro'
 import { lexicalToHtml } from '../../lib/lexicalToHtml'
-import { getPosts } from '../../lib/payload'
+import { getPosts, published, resolveMediaUrl } from '../../lib/payload'
+import { relatedPosts } from '../../lib/relatedPosts'
 import type { Post } from 'types'
 
 export async function getStaticPaths() {
-  const posts = await getPosts()
-  return posts.map((post) => ({
-    params: { slug: post.slug },
-    props: { post },
-  }))
+	const posts = await getPosts()
+	return posts.map((post) => {
+		const related = relatedPosts(post, posts)
+		// With no category in common, the newest others, so "You May Also Like"
+		// isn't empty on a lightly categorized site.
+		const others = posts.filter(({ id }) => id !== post.id).slice(0, 3)
+		return {
+			params: { slug: post.slug },
+			props: { post, related: related.length > 0 ? related : others },
+		}
+	})
 }
 
 interface Props {
-  post: Post
+	post: Post
+	related: Post[]
 }
 
-const { post } = Astro.props
-const bodyHtml = post.body ? lexicalToHtml(post.body) : null
+const { post, related } = Astro.props
+const bodyHtml = post.body ? lexicalToHtml(post.body, resolveMediaUrl) : null
 ---
 
-<PostLayout post={post}>
-	{/* PostHeader (in PostLayout) already renders summary + externalLink CTA */}
-	<a class="text-sm text-muted" href="/posts">&larr; All posts</a>
-	{bodyHtml && <Prose class="mt-4" set:html={bodyHtml} />}
+<PostLayout post={post} related={related}>
+	{/* PostHeader (in PostLayout) renders the title, date, summary and download button. */}
+	<a class="text-sm text-muted" href="/posts">
+		&larr; All posts
+	</a>
+	{bodyHtml && <Prose set:html={bodyHtml} />}
+	<AuthorBios authors={published(post.authors)} />
 </PostLayout>

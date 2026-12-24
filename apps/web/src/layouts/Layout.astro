@@ -1,27 +1,79 @@
 ---
 import '../styles/global.css'
-import Header from '../components/Header.astro'
+import SiteFooter from '../components/site/SiteFooter.astro'
+import SiteHeader from '../components/site/SiteHeader.astro'
+import { shareImageUrl } from '../lib/images'
+import { getSiteSettings, resolveMediaUrl } from '../lib/payload'
+import { allowsIndexing, canonicalUrl, jsonForScript, pageTitle, siteSchema } from '../lib/site'
 
 interface Props {
-  title: string
-  description?: string
-  image?: string
+	/** The page's title. Goes into Site Settings' title template. */
+	title?: string
+	/** Used when the SEO tab has no description, e.g. a post's summary. */
+	description?: string | null
+	/** The page's SEO tab. Each field left empty falls back to Site Settings. */
+	meta?: {
+		title?: string | null
+		description?: string | null
+		image?: unknown
+		noIndex?: boolean | null
+		canonical?: string | null
+	} | null
+	/** The home page: its title is the site name unless it sets an SEO title. */
+	home?: boolean
 }
 
-const { title, description, image } = Astro.props
+const { title, description, meta, home = false } = Astro.props
+const settings = await getSiteSettings()
+
+const media = (value: unknown) =>
+	typeof value === 'object' && value !== null
+		? (value as { url?: string | null; mimeType?: string | null })
+		: undefined
+
+const fullTitle = pageTitle(settings, { title, seoTitle: meta?.title, home })
+const metaDescription = meta?.description || description || settings.defaultDescription || undefined
+const metaImage = shareImageUrl(media(meta?.image) ?? settings.defaultImage)
+const favicon = media(settings.favicon)
+const faviconUrl = resolveMediaUrl(favicon?.url)
+// `site` comes from SITE_URL (astro.config.mjs), so canonical URLs use the
+// real domain however the page was reached.
+const site = new URL(Astro.site ?? Astro.url.origin)
+const canonical = canonicalUrl(Astro.url.pathname, site, meta?.canonical)
+const noIndex = meta?.noIndex || !allowsIndexing(settings)
+const schema = siteSchema(settings, site, resolveMediaUrl(media(settings.logo)?.url))
 ---
 
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<title>{title} | Cedar Recovery Resources</title>
-		{description && <meta name="description" content={description} />}
-		{image && <meta property="og:image" content={image} />}
+		<title>{fullTitle}</title>
+		{metaDescription && <meta name="description" content={metaDescription} />}
+		<link rel="canonical" href={canonical} />
+		{/* One page hidden still passes on its links. A whole site hidden doesn't. */}
+		{noIndex && (
+			<meta name="robots" content={allowsIndexing(settings) ? 'noindex' : 'noindex, nofollow'} />
+		)}
+		{faviconUrl ? (
+			<link rel="icon" href={faviconUrl} type={favicon?.mimeType ?? undefined} />
+		) : (
+			<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		)}
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:title" content={fullTitle} />
+		{settings.siteName && <meta property="og:site_name" content={settings.siteName} />}
+		{metaDescription && <meta property="og:description" content={metaDescription} />}
+		{metaImage && <meta property="og:image" content={metaImage} />}
+		<meta name="twitter:card" content={metaImage ? 'summary_large_image' : 'summary'} />
+		{schema && <script type="application/ld+json" is:inline set:html={jsonForScript(schema)} />}
 	</head>
-	<body class="bg-background text-foreground font-sans">
-		<Header />
-		<slot />
+	<body class="flex min-h-screen flex-col bg-background font-sans text-foreground">
+		<SiteHeader />
+		<div class="flex-1">
+			<slot />
+		</div>
+		<SiteFooter />
 	</body>
 </html>

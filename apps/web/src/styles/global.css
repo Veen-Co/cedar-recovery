@@ -1,11 +1,11 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 @plugin "@tailwindcss/typography";
 
 /* Spectral (headings) is self-hosted via @fontsource rather than a Google
    Fonts <link> — the site collects no visitor data, and a third-party font
    request would leak every visitor's IP to Google on page load, which
    works against that. Only the weight the design actually uses (400). */
-@import "@fontsource/spectral/400.css";
+@import '@fontsource/spectral/400.css';
 
 /* PP Mori (body/UI text) — licensed font, self-hosted from public/fonts/.
    Only the weights currently used by the design: Regular, Semibold (for
@@ -13,22 +13,22 @@
    files to public/fonts/ and a matching @font-face block if a design needs
    another weight. */
 @font-face {
-  font-family: "PP Mori";
-  src: url("/fonts/PPMori-Regular.woff2") format("woff2");
+  font-family: 'PP Mori';
+  src: url('/fonts/PPMori-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "PP Mori";
-  src: url("/fonts/PPMori-Italic.woff2") format("woff2");
+  font-family: 'PP Mori';
+  src: url('/fonts/PPMori-Italic.woff2') format('woff2');
   font-weight: 400;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
-  font-family: "PP Mori";
-  src: url("/fonts/PPMori-Semibold.woff2") format("woff2");
+  font-family: 'PP Mori';
+  src: url('/fonts/PPMori-Semibold.woff2') format('woff2');
   font-weight: 600;
   font-style: normal;
   font-display: swap;
@@ -70,8 +70,78 @@
   --color-accent-subtle: var(--color-orange-200);
   --color-accent-subtle-foreground: var(--color-orange-950);
 
-  --font-sans: "PP Mori", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Spectral", Georgia, serif;
+  /* Form errors. */
+  --color-error: oklch(0.5 0.2 27);
+
+  --font-sans: 'PP Mori', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Spectral', Georgia, serif;
 
   --container-content: 72rem;
 }
+
+/* Section backgrounds. Editors pick a role (Default, Muted, Dark, Tint) and
+   each site decides here what it looks like. A surface redefines the tokens
+   above for everything inside it, so text, borders, buttons and accents all
+   follow without any block knowing which background it's on. Check contrast
+   when changing them: 4.5:1 for text, muted text and errors,
+   3:1 for accent. */
+.surface-default,
+.surface-muted,
+.surface-dark,
+.surface-tint {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+.surface-muted {
+  --color-background: oklch(0.97 0 0);
+  --color-muted: oklch(0.5 0 0);
+}
+.surface-dark {
+  --color-background: oklch(0.205 0 0);
+  --color-foreground: oklch(0.985 0 0);
+  --color-muted: oklch(0.75 0 0);
+  --color-border: oklch(0.4 0 0);
+  --color-primary: oklch(0.985 0 0);
+  --color-primary-foreground: oklch(0.205 0 0);
+  --color-accent: oklch(0.78 0.12 265);
+  --color-error: oklch(0.78 0.13 27);
+}
+.surface-tint {
+  --color-background: oklch(0.95 0.025 265);
+  --color-muted: oklch(0.48 0 0);
+  --color-border: oklch(0.86 0.03 265);
+}
+
+.accent {
+  color: var(--color-accent);
+}
+
+/* Rich text takes its colors from the surface it sits on. */
+.prose {
+  --tw-prose-body: var(--color-foreground);
+  --tw-prose-headings: var(--color-foreground);
+  --tw-prose-lead: var(--color-muted);
+  --tw-prose-links: var(--color-foreground);
+  --tw-prose-bold: var(--color-foreground);
+  --tw-prose-counters: var(--color-muted);
+  --tw-prose-bullets: var(--color-muted);
+  --tw-prose-hr: var(--color-border);
+  --tw-prose-quotes: var(--color-foreground);
+  --tw-prose-quote-borders: var(--color-border);
+  --tw-prose-captions: var(--color-muted);
+}
+
+/* Cropped images keep the focal point set in the CMS in view. The classes come
+   from coverClasses() in lib/images.ts, which builds their names, so Tailwind
+   has to be told to generate them. */
+@utility object-focal {
+  object-fit: cover;
+  object-position: var(--focal-x) var(--focal-y);
+}
+@utility focal-x-* {
+  --focal-x: calc(--value(integer) * 1%);
+}
+@utility focal-y-* {
+  --focal-y: calc(--value(integer) * 1%);
+}
+@source inline('focal-{x,y}-{0..100..10}');

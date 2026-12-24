@@ -1,0 +1,46 @@
+---
+import Button from '../primitives/Button.astro'
+import Container from '../primitives/Container.astro'
+import { newTabAttrs, resolveLink } from '../../lib/links'
+import { getHeader } from '../../lib/payload'
+
+const header = await getHeader()
+const navItems = (header.navItems ?? [])
+	.map((item) => resolveLink(item.link))
+	.filter((link) => link !== null)
+const cta = resolveLink(header.cta)
+const current = Astro.url.pathname.replace(/\/$/, '') || '/'
+---
+
+<header class="py-6">
+	<Container class="flex flex-wrap items-center justify-between gap-4">
+		<a href="/">
+			<img
+				src="/cedar-recovery-logo.webp"
+				alt="Cedar Recovery"
+				width="347"
+				height="91"
+				class="h-12 w-auto sm:h-[52px]"
+			/>
+		</a>
+		{(navItems.length > 0 || cta?.label) && (
+			<nav aria-label="Main" class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+				{navItems.map((link) => (
+					<a
+						href={link.href}
+						{...newTabAttrs(link.newTab)}
+						aria-current={link.href === current ? 'page' : undefined}
+						class="hover:underline aria-[current=page]:font-medium"
+					>
+						{link.label}
+					</a>
+				))}
+				{cta?.label && (
+					<Button href={cta.href} variant={cta.appearance} newTab={cta.newTab}>
+						{cta.label}
+					</Button>
+				)}
+			</nav>
+		)}
+	</Container>
+</header>

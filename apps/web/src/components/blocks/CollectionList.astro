@@ -1,0 +1,40 @@
+---
+import CardList from '../primitives/CardList.astro'
+import Container from '../primitives/Container.astro'
+import SectionHeader, { type SectionHeaderData } from './SectionHeader.astro'
+import { postCard, projectCard } from '../../lib/cards'
+import { getPosts, getProjects } from '../../lib/payload'
+
+type Ref = number | { id: number } | null
+
+interface Props {
+	header?: SectionHeaderData | null
+	source?: 'posts' | 'projects' | null
+	limit?: number | null
+	category?: Ref
+	picked?: { relationTo: string; value: Ref }[] | null
+}
+
+const { header, source, limit, category, picked } = Astro.props
+const idOf = (ref?: Ref) => (typeof ref === 'object' ? ref?.id : ref)
+const from = source ?? 'posts'
+
+// Picks left over from the other source are ignored, as the CMS hides them.
+const ids = (picked ?? [])
+	.filter((pick) => pick.relationTo === from)
+	.map((pick) => idOf(pick.value))
+	.filter((id) => id !== undefined)
+const options = ids.length > 0 ? { ids } : { limit: limit ?? 3 }
+
+const cards =
+	from === 'projects'
+		? (await getProjects(options)).map(projectCard)
+		: (await getPosts({ ...options, categoryId: idOf(category) })).map(postCard)
+---
+
+{cards.length > 0 && (
+	<Container>
+		<SectionHeader header={header} class="mb-10" />
+		<CardList cards={cards} />
+	</Container>
+)}

@@ -4,8 +4,12 @@ dist/
 .next/
 .turbo/
 .env
-.env.local
 media/
 .DS_Store
 *.log
 .neon
+.env.*
+!.env.example
+.vercel
+*.pem
+.claude/settings.local.json

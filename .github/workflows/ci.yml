@@ -1,48 +1,92 @@
 name: CI
 
-# Checks only — Vercel handles deploys (see SETUP.md). Runs on every PR and
-# on pushes to main.
 on:
-  pull_request:
   push:
     branches: [main]
-
-# A newer push to the same branch/PR supersedes an in-flight run.
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  pull_request:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
-    name: Typecheck and lint
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    services:
+      # Throwaway database: migrations and tests never touch a real one.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ci
+      PAYLOAD_SECRET: ci-only-not-a-real-secret
     steps:
-      - uses: actions/checkout@v7
-
-      # No `version:` here — pnpm/action-setup reads the root package.json's
-      # `packageManager` field, so CI always matches local and Vercel.
-      - uses: pnpm/action-setup@v6
-
-      # Must come after pnpm setup so `cache: pnpm` can find the pnpm binary.
-      # apps/web requires Node >=22.12 (see its package.json `engines`).
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: pnpm
-
       - run: pnpm install --frozen-lockfile
 
-      # Runs `tsc --noEmit` in apps/cms and `astro check` in apps/web.
-      - run: pnpm typecheck
+      - name: Check formatting
+        run: pnpm format:check
+      - name: Lint CMS
+        run: pnpm --filter cms lint
+      - name: Typecheck CMS
+        working-directory: apps/cms
+        run: pnpm exec tsc --noEmit
+      - name: Check web
+        run: pnpm --filter web check
+      - name: Test web
+        run: pnpm --filter web test
 
-      - run: pnpm lint
+      # The same migrations every new site from this template starts with.
+      - name: Apply migrations to an empty database
+        working-directory: apps/cms
+        run: pnpm run migrate
+      # The same check the Vercel build runs after migrating.
+      - name: Check every migration was applied
+        working-directory: apps/cms
+        run: pnpm run migrate:verify
 
-# Deliberately not run here (no secrets or live services needed for the above):
-#  - apps/cms `build`: runs `payload migrate` against a real database.
-#  - apps/web `build`: fetches from a live CMS at build time.
-#  - apps/cms vitest/playwright suites: need a database (DATABASE_URL).
-# Vercel's own builds cover the first two on every deploy.
+      # Production builds only apply committed migrations, so a field change
+      # without one would otherwise go unnoticed until after a deploy.
+      - name: Check every schema change has a migration
+        working-directory: apps/cms
+        run: |
+          pnpm run migrate:create ci_drift_check --skip-empty < /dev/null
+          if [ -n "$(git status --porcelain -- src/migrations)" ]; then
+            echo "::error::The Payload config has schema changes with no migration. Run 'pnpm migrate:create' in apps/cms and commit the result."
+            git status --short -- src/migrations
+            exit 1
+          fi
+
+      # apps/web builds against the committed types, so stale ones go unnoticed.
+      - name: Check generated files are committed
+        working-directory: apps/cms
+        run: |
+          pnpm run generate:types
+          pnpm run generate:importmap
+          if ! git diff --exit-code -- ../../packages/types src/app; then
+            echo "::error::Generated files are out of date. Run 'pnpm generate:types' and 'pnpm generate:importmap' in apps/cms and commit the result."
+            exit 1
+          fi
+
+      - name: Integration tests
+        run: pnpm --filter cms test:int

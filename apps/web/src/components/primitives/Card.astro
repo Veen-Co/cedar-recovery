@@ -1,0 +1,44 @@
+---
+// One card: an optional image, a title, and text. With an href, the title is
+// the link and the whole card is clickable, so screen readers hear one short
+// link rather than the card's full text.
+import MediaImage from './MediaImage.astro'
+import { newTabAttrs } from '../../lib/links'
+import { safeHref } from '../../lib/safeHref'
+
+interface Props {
+	title: string
+	text?: string | null
+	image?: unknown
+	href?: string
+	newTab?: boolean
+	/** Set to match the page: h3 under a section heading, h2 directly under the h1. */
+	as?: 'h2' | 'h3'
+}
+
+const { title, text, image, href: url, newTab = false, as: Heading = 'h3' } = Astro.props
+const href = safeHref(url)
+---
+
+<div class="group relative">
+	<MediaImage
+		media={image}
+		sizes="(min-width: 72rem) 22rem, (min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw"
+		cover
+		class="mb-4 aspect-video w-full rounded-lg"
+	/>
+	<Heading class="font-medium">
+		{href ? (
+			<a
+				href={href}
+				{...newTabAttrs(newTab)}
+				class="group-hover:underline after:absolute after:inset-0"
+			>
+				{title}
+			</a>
+		) : (
+			title
+		)}
+	</Heading>
+	{text && <p class="mt-2 whitespace-pre-line text-muted">{text}</p>}
+</div>

@@ -1,0 +1,62 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Hero from '../components/blocks/Hero.astro'
+import PageBlockRenderer from '../components/blocks/PageBlockRenderer.astro'
+import Container from '../components/primitives/Container.astro'
+import Prose from '../components/primitives/Prose.astro'
+import { lexicalToHtml } from '../lib/lexicalToHtml'
+import { getPages, getUtilityPages, resolveMediaUrl } from '../lib/payload'
+import type { Page, UtilityPage } from 'types'
+
+// Pages and Utility Pages both live at the site root, and a page can sit under
+// another (/services/support). The CMS keeps their URLs from clashing
+// (apps/cms/src/collections/routes.ts).
+export async function getStaticPaths() {
+	const [pages, utilityPages] = await Promise.all([getPages(), getUtilityPages()])
+	return [
+		...pages.map((page) => ({
+			params: { path: page.path?.slice(1) },
+			props: { kind: 'page' as const, page },
+		})),
+		...utilityPages.map((page) => ({
+			params: { path: page.slug },
+			props: { kind: 'utility' as const, page },
+		})),
+	]
+}
+
+type Props = { kind: 'page'; page: Page } | { kind: 'utility'; page: UtilityPage }
+
+const props = Astro.props
+const { page } = props
+const lastUpdated =
+	props.kind === 'utility' && props.page.lastUpdated
+		? new Date(props.page.lastUpdated).toLocaleDateString('en-US', {
+				year: 'numeric',
+				month: 'long',
+				day: 'numeric',
+				timeZone: 'UTC',
+			})
+		: undefined
+---
+
+<Layout title={page.title} meta={page.meta}>
+	{props.kind === 'page' ? (
+		<>
+			<Hero hero={props.page.hero} title={props.page.title} />
+			{props.page.layout && props.page.layout.length > 0 && (
+				<PageBlockRenderer blocks={props.page.layout} />
+			)}
+		</>
+	) : (
+		<main class="py-16">
+			<Container>
+				<h1 class="text-4xl font-semibold">{props.page.title}</h1>
+				{lastUpdated && <p class="mt-2 text-sm text-muted">Last updated {lastUpdated}</p>}
+				{props.page.body && (
+					<Prose class="mt-8" set:html={lexicalToHtml(props.page.body, resolveMediaUrl)} />
+				)}
+			</Container>
+		</main>
+	)}
+</Layout>

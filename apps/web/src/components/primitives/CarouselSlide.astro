@@ -1,0 +1,14 @@
+---
+// One slide. Set how many show at once with a width, e.g. "md:basis-1/2".
+interface Props {
+	class?: string
+}
+---
+
+<div
+	role="group"
+	aria-roledescription="slide"
+	class:list={['min-w-0 shrink-0 grow-0 basis-full snap-start pl-6', Astro.props.class]}
+>
+	<slot />
+</div>

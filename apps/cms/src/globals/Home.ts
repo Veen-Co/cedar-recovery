@@ -1,36 +1,5 @@
-import type { GlobalConfig } from 'payload'
-import { pageBlocks } from '../blocks/pageBlocks'
-import { heroFields } from '../fields/heroFields'
-import { triggerDeployGlobalOnPublish } from '../hooks/triggerDeploy'
+import { createPageGlobal } from './createPageGlobal'
 
-export const Home: GlobalConfig = {
-  slug: 'home',
-  access: {
-    read: ({ req: { user } }) => {
-      if (user) return true
-      return { _status: { equals: 'published' } }
-    },
-  },
-  hooks: {
-    afterChange: [triggerDeployGlobalOnPublish],
-  },
-  versions: {
-    drafts: true,
-  },
-  fields: [
-    // Must stay the first entry — see the comment in collections/Pages.ts.
-    {
-      type: 'tabs',
-      tabs: [
-        {
-          label: 'Hero',
-          fields: [{ name: 'hero', type: 'group', fields: heroFields }],
-        },
-        {
-          label: 'Content',
-          fields: [{ name: 'layout', type: 'blocks', blocks: pageBlocks }],
-        },
-      ],
-    },
-  ],
-}
+// The home page. No title or slug: its URL is always /, and its heading falls
+// back to the site name.
+export const Home = createPageGlobal({ slug: 'home' })

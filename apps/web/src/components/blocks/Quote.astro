@@ -1,0 +1,25 @@
+---
+// One testimonial, in a grid or a carousel.
+import MediaImage from '../primitives/MediaImage.astro'
+
+interface Props {
+	quote: string
+	name: string
+	title?: string | null
+	photo?: unknown
+}
+
+const { quote, name, title, photo } = Astro.props
+---
+
+<figure class="flex h-full flex-col justify-between rounded-lg border border-border p-6">
+	<blockquote class="text-lg whitespace-pre-line">&ldquo;{quote}&rdquo;</blockquote>
+	<figcaption class="mt-6 flex items-center gap-3 text-sm">
+		{/* The name is right beside it, so describing the photo would repeat it. */}
+		<MediaImage media={photo} alt="" sizes="2.5rem" cover class="size-10 rounded-full" />
+		<span>
+			<span class="block font-medium">{name}</span>
+			{title && <span class="block text-muted">{title}</span>}
+		</span>
+	</figcaption>
+</figure>
