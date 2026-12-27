@@ -193,8 +193,8 @@ export async function createSampleContent(payload: Payload): Promise<void> {
     })
 
   await post('A post that links somewhere else', 'sample-link-post', day('2026-01-05'), {
-    summary: 'A post with no body and an external link, for press coverage or a PDF.',
-    externalLink: { url: 'https://example.com', label: 'Read it there' },
+    summary: 'A post that opens an external link, for press coverage or a PDF hosted elsewhere.',
+    resource: { type: 'external', url: 'https://example.com' },
   })
   await post('A short post', 'sample-short-post', day('2026-01-12'), {
     body: prose('This one has no image, so its card shows text only.'),

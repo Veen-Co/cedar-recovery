@@ -1260,11 +1260,11 @@ export interface Post {
     };
   };
   /**
-   * Shown on post cards. For link-only posts (no body below), this is the entire visible content alongside the external link.
+   * Shown on post cards. For a post with no body, it’s all a visitor reads before opening the resource.
    */
   summary: string;
   /**
-   * Leave empty for a link-only post.
+   * Leave empty for a post that only offers its document.
    */
   body?: {
     root: {
@@ -1281,13 +1281,6 @@ export interface Post {
     };
     [k: string]: unknown;
   } | null;
-  /**
-   * Set this to make the post a link-out to an external resource (e.g. a PDF).
-   */
-  externalLink?: {
-    url?: string | null;
-    label?: string | null;
-  };
   /**
    * Extensible sidebar content — add new block types here over time.
    */
@@ -1329,6 +1322,17 @@ export interface Post {
    * Optional, up to 3. Leave empty for the newest in the same categories.
    */
   relatedPosts?: (number | Post)[] | null;
+  resource?: {
+    /**
+     * An external link replaces the post: its card opens the link and the body is hidden. A document shows as a button on the post, and a post with no body opens it straight from its card.
+     */
+    type?: ('none' | 'external' | 'document') | null;
+    /**
+     * Where the file is hosted, e.g. https://example.org/worksheet.pdf.
+     */
+    url?: string | null;
+    document?: (number | null) | Document;
+  };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -3109,12 +3113,6 @@ export interface PostsSelect<T extends boolean = true> {
       };
   summary?: T;
   body?: T;
-  externalLink?:
-    | T
-    | {
-        url?: T;
-        label?: T;
-      };
   sidebar?:
     | T
     | {
@@ -3140,6 +3138,13 @@ export interface PostsSelect<T extends boolean = true> {
   authors?: T;
   categories?: T;
   relatedPosts?: T;
+  resource?:
+    | T
+    | {
+        type?: T;
+        url?: T;
+        document?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -6785,6 +6790,13 @@ export interface SiteSetting {
    */
   allowIndexing?: boolean | null;
   /**
+   * The text on a post's Resource button. It's the same on every post.
+   */
+  resourceButton?: {
+    document?: string | null;
+    external?: string | null;
+  };
+  /**
    * Defaults to the site name.
    */
   organizationName?: string | null;
@@ -8172,6 +8184,12 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   defaultImage?: T;
   favicon?: T;
   allowIndexing?: T;
+  resourceButton?:
+    | T
+    | {
+        document?: T;
+        external?: T;
+      };
   organizationName?: T;
   logo?: T;
   socialProfiles?:

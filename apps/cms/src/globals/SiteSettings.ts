@@ -69,6 +69,42 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
+          label: 'Posts',
+          fields: [
+            {
+              // Defaults repeated in apps/web/src/lib/resource.ts, for a site
+              // whose settings were saved before these fields existed.
+              name: 'resourceButton',
+              type: 'group',
+              label: 'Resource button',
+              admin: {
+                description: "The text on a post's Resource button. It's the same on every post.",
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'document',
+                      type: 'text',
+                      label: 'For a document',
+                      defaultValue: 'Open PDF',
+                      admin: { width: '50%' },
+                    },
+                    {
+                      name: 'external',
+                      type: 'text',
+                      label: 'For an external link',
+                      defaultValue: 'Open resource',
+                      admin: { width: '50%' },
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
           label: 'Organization',
           description: "Tells search engines who runs the site. Leave empty if it's not needed.",
           fields: [

@@ -1,11 +1,12 @@
 ---
 // Post-only — pulls straight from the post's own fields (title,
-// publishedDate, summary, externalLink), not the shared Hero
+// publishedDate, summary, resource), not the shared Hero
 // component/hero-fields group. PostLayout.astro no longer renders <Hero>
 // for posts at all; the Hero tab still exists on Posts in the admin but
 // is currently unused on the frontend here.
 import Button from '../primitives/Button.astro'
-import { published } from '../../lib/payload'
+import { getSiteSettings, published } from '../../lib/payload'
+import { resourceLink } from '../../lib/resource'
 import type { Post } from 'types'
 
 interface Props {
@@ -21,11 +22,9 @@ const publishedDate = post.publishedDate
 
 const authors = new Intl.ListFormat('en').format(published(post.authors).map(({ name }) => name))
 
-const externalUrl = post.externalLink?.url
-// "Download Resource" (not "Read more") — matches the design's copy, and
-// fits the actual use case (linking out to a PDF) better than a generic
-// fallback.
-const externalLabel = post.externalLink?.label || 'Download Resource'
+// The button's text is set once in Site Settings, so it reads the same on
+// every post.
+const resource = resourceLink(post, (await getSiteSettings()).resourceButton)
 ---
 
 <div class="flex flex-col items-start gap-6">
@@ -39,9 +38,9 @@ const externalLabel = post.externalLink?.label || 'Download Resource'
 	<p class="font-serif text-[32px] leading-[1.1] tracking-[-0.64px] text-foreground">
 		{post.summary}
 	</p>
-	{externalUrl && (
-		<Button href={externalUrl} variant="accent">
-			{externalLabel}
+	{resource && (
+		<Button href={resource.href} variant="accent" newTab>
+			{resource.label}
 		</Button>
 	)}
 </div>
