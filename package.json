@@ -15,7 +15,7 @@
   "devDependencies": {
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
-    "turbo": "^2.11.14"
+    "turbo": "^2.11.17"
   },
   "packageManager": "pnpm@12.30.1"
 }
