@@ -242,7 +242,7 @@ Without its own heading, a hero shows the page's title, or the site name on the 
 
 **Button styles** (`linkAppearances` in `link.ts`) are matched by `Button.astro`'s `variant`. Each style is a Postgres enum value, so adding one needs a migration. Removing one needs the documents using it changed first.
 
-`urlField()` on its own is now only for links that are always external, like a post's `externalLink`.
+`urlField()` on its own is now only for links that are always external, like a social profile in Site Settings, or a post's external Resource. A post's Resource can instead be a PDF from Documents; `apps/web/src/lib/resource.ts` decides whether a post's card opens the post or the file.
 
 ## Blocks: what's shared, and how a site adds its own
 

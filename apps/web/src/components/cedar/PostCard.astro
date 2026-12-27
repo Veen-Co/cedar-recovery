@@ -1,4 +1,6 @@
 ---
+import { newTabAttrs } from '../../lib/links'
+import { cardTarget } from '../../lib/resource'
 import type { Category, Post } from 'types'
 
 interface Props {
@@ -19,16 +21,14 @@ const categories = (post.categories ?? []).filter((c): c is Category => typeof c
 // data-categories drives the client-side filter script in PostGrid.astro —
 // slugs, not IDs, so it's readable straight from devtools.
 const categorySlugs = categories.map((c) => c.slug).join(' ')
-// The arrow is a visual "this links out" signal, not a second link target
-// — the whole card still goes to the internal post page either way,
-// matching /posts/index.astro's existing behavior. Linking the card
-// straight to the external URL instead, with no intermediary page load,
-// is a reasonable future enhancement — not built now.
-const isExternal = Boolean(post.externalLink?.url)
+// A post's card can open its resource instead of the post (cardTarget in
+// lib/resource.ts), and then the arrow says it leaves the site.
+const { href, newTab } = cardTarget(post)
 ---
 
 <a
-	href={`/posts/${post.slug}`}
+	href={href}
+	{...newTabAttrs(newTab)}
 	data-categories={categorySlugs}
 	class="group flex flex-col gap-[29px] rounded-xl border border-border p-8 transition hover:border-orange-500 hover:bg-white/50 hover:shadow-[0px_4px_4px_0px_rgba(220,129,81,0.2)] focus-visible:border-orange-500 focus-visible:bg-white/50 focus-visible:shadow-[0px_4px_4px_0px_rgba(220,129,81,0.2)]"
 >
@@ -40,7 +40,7 @@ const isExternal = Boolean(post.externalLink?.url)
 				</span>
 			))}
 		</div>
-		{isExternal && (
+		{newTab && (
 			// Motion, not a color/size change, signals interactivity on
 			// hover — the arrow "reaches" toward the direction it already
 			// points. Mirrored on focus-visible so keyboard users get the

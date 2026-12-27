@@ -1,7 +1,27 @@
+import type { TextFieldSingleValidation, UploadFieldSingleValidation } from 'payload'
+import { upload as validateUpload } from 'payload/shared'
+
 import { Callout } from '../blocks/Callout'
 import { postEditor } from '../fields/bodyEditor'
-import { urlField } from '../fields/urlField'
+import { validateUrl } from '../fields/urlField'
 import { createPageType } from './createPageType'
+
+// A custom validate replaces Payload's `required`, so each resource field
+// checks for an empty value itself, and only for the type that needs it.
+const resourceType = (siblingData: unknown) => (siblingData as { type?: string } | undefined)?.type
+
+const validateResourceUrl: TextFieldSingleValidation = (value, args) =>
+  resourceType(args.siblingData) === 'external' && !value
+    ? 'Add the link, or choose None.'
+    : validateUrl(value, args)
+
+const validateResourceDocument: UploadFieldSingleValidation = async (value, args) => {
+  const base = await validateUpload(value, args)
+  if (base !== true) return base
+  return resourceType(args.siblingData) === 'document' && !value
+    ? 'Choose a document, or choose None.'
+    : true
+}
 
 export const Posts = createPageType({
   slug: 'posts',
@@ -60,6 +80,52 @@ export const Posts = createPageType({
         description: 'Optional, up to 3. Leave empty for the newest in the same categories.',
       },
     },
+    // A post can point at a file: a PDF in Documents, or one hosted elsewhere
+    // that the site may link to but not copy. The title, summary and
+    // categories stay on the post either way. Both open in a new tab, and the
+    // button's text is set once in Site Settings, so neither is per post.
+    // apps/web/src/lib/resource.ts decides what a card opens from this.
+    {
+      name: 'resource',
+      type: 'group',
+      label: 'Resource',
+      admin: { position: 'sidebar' },
+      fields: [
+        {
+          name: 'type',
+          type: 'radio',
+          label: false,
+          defaultValue: 'none',
+          options: [
+            { label: 'None', value: 'none' },
+            { label: 'External link', value: 'external' },
+            { label: 'Document', value: 'document' },
+          ],
+          admin: {
+            description:
+              'An external link replaces the post: its card opens the link and the body is hidden. A document shows as a button on the post, and a post with no body opens it straight from its card.',
+          },
+        },
+        {
+          // urlField's check, plus the required-for-this-type one above.
+          name: 'url',
+          type: 'text',
+          label: 'URL',
+          validate: validateResourceUrl,
+          admin: {
+            condition: (_, sibling) => sibling?.type === 'external',
+            description: 'Where the file is hosted, e.g. https://example.org/worksheet.pdf.',
+          },
+        },
+        {
+          name: 'document',
+          type: 'upload',
+          relationTo: 'documents',
+          validate: validateResourceDocument,
+          admin: { condition: (_, sibling) => sibling?.type === 'document' },
+        },
+      ],
+    },
   ],
   contentFields: [
     {
@@ -68,7 +134,7 @@ export const Posts = createPageType({
       required: true,
       admin: {
         description:
-          'Shown on post cards. For link-only posts (no body below), this is the entire visible content alongside the external link.',
+          'Shown on post cards. For a post with no body, it’s all a visitor reads before opening the resource.',
       },
     },
     {
@@ -76,17 +142,10 @@ export const Posts = createPageType({
       type: 'richText',
       editor: postEditor(),
       admin: {
-        description: 'Leave empty for a link-only post.',
+        // Never shown for an external link: its card goes straight there.
+        condition: (data) => data?.resource?.type !== 'external',
+        description: 'Leave empty for a post that only offers its document.',
       },
-    },
-    {
-      // Always off-site (e.g. a PDF), so a plain URL rather than linkField.
-      name: 'externalLink',
-      type: 'group',
-      admin: {
-        description: 'Set this to make the post a link-out to an external resource (e.g. a PDF).',
-      },
-      fields: [urlField('url'), { name: 'label', type: 'text' }],
     },
   ],
   tabs: [
