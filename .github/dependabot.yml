@@ -28,6 +28,12 @@ updates:
         update-types:
           - minor
           - patch
+        # Without this, Dependabot put payload in the group above but the
+        # @payloadcms/* packages in this one, and each PR failed Payload's
+        # version check.
+        exclude-patterns:
+          - payload
+          - '@payloadcms/*'
   - package-ecosystem: github-actions
     directory: /
     schedule:
