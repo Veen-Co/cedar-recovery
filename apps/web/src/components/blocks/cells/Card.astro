@@ -1,0 +1,27 @@
+---
+// A Content Layout column holding one card (apps/cms/src/blocks/cells/Card.ts),
+// drawn by the same Card as everywhere else.
+import Card from '../../primitives/Card.astro'
+import { resolveLink, type CmsLinkData } from '../../../lib/links'
+
+interface Props {
+	title: string
+	text?: string | null
+	image?: unknown
+	link?: CmsLinkData | null
+	/** How wide the column is, from ContentLayout. */
+	sizes?: string
+}
+
+const { title, text, image, link, sizes } = Astro.props
+const target = resolveLink(link)
+---
+
+<Card
+	title={title}
+	text={text}
+	image={image}
+	href={target?.href}
+	newTab={target?.newTab}
+	sizes={sizes}
+/>

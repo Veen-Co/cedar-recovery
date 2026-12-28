@@ -264,7 +264,7 @@ The template ships a deliberately small set of blocks. Sites add what they need 
 
 | Block | What it's for |
 | --- | --- |
-| Content Layout | One row of 1–4 columns: rich text or images |
+| Content Layout | One row of 1–4 columns: rich text, images or cards |
 | Card Grid | Cards typed in by hand: features, services, team members |
 | Collection List | Cards for posts or projects: the newest, or ones picked by hand |
 | Steps | A numbered process, 2–6 steps |
@@ -275,11 +275,11 @@ The template ships a deliberately small set of blocks. Sites add what they need 
 
 Every one opens with the same **section header** (`sectionHeaderField()`, `SectionHeader.astro`): eyebrow, heading, intro and up to two links, laid out left, centered, right or split.
 
-**Content Layout's columns** are cell blocks (`blocks/cells/`), and each gets a width automatically. They share the row equally unless given 1/4, 1/3, 5/12, 1/2, 2/3 or 3/4. From `md` up they always share one row and never wrap; below that, they stack. Saving refuses widths that don't fit.
+**Content Layout's columns** are cell blocks (`blocks/cells/`): Rich Text, Image and Card. Each gets a width automatically. They share the row equally unless given 1/4, 1/3, 5/12, 1/2, 2/3 or 3/4. From `md` up they always share one row and never wrap; below that, they stack. Saving refuses widths that don't fit.
 
 **FAQs and Testimonials** are collections, so an answer or quote is written once and changes everywhere it's shown. They have drafts and the same publish rules as pages. A page can reference a draft, but the site leaves it out until it's published. For more content like this, spread `publishing` (`apps/cms/src/collections/publishing.ts`) into the collection, as `FAQs.ts` does.
 
-**Cards** look the same wherever they come from: `Card.astro` and `CardList.astro` in `apps/web/src/components/primitives/`. `lib/cards.ts` decides what a post or project shows on one.
+**Cards** look the same wherever they come from: Card Grid, Card columns, and posts and projects in lists all draw `Card.astro` (with `CardList.astro` for a grid) in `apps/web/src/components/primitives/`. `lib/cards.ts` decides what a post or project shows on one, including its categories as labels. Card Grid and the Card column share their fields (`fields/card.ts`). To give a site its own cards, restyle `Card.astro` rather than adding another card component.
 
 **Carousels** use `Carousel.astro` and `CarouselSlide.astro`, built on [Embla](https://www.embla-carousel.com). Use those rather than Embla directly, so behavior and accessibility stay in one place. The script only loads on pages with a carousel, and until it runs the slides are a row that swipes. There's no autoplay: it would need a pause button. For a row of cards that only has to swipe on phones, CSS scroll snapping is enough.
 

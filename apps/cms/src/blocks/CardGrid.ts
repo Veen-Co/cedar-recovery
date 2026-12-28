@@ -1,6 +1,6 @@
 import type { Block } from 'payload'
 
-import { linkField } from '../fields/link'
+import { cardFields } from '../fields/card'
 import { sectionHeaderField } from '../fields/sectionHeader'
 
 // Cards typed in by hand: features, services, team members. For cards that
@@ -17,13 +17,7 @@ export const CardGrid: Block = {
       required: true,
       minRows: 1,
       admin: { initCollapsed: true },
-      fields: [
-        { name: 'image', type: 'upload', relationTo: 'media' },
-        { name: 'title', type: 'text', required: true },
-        { name: 'text', type: 'textarea' },
-        // The card's title is the link text.
-        linkField({ withLabel: false }),
-      ],
+      fields: cardFields(),
     },
   ],
 }
