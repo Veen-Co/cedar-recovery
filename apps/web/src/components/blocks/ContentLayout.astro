@@ -2,6 +2,7 @@
 // A section header above one row of columns (apps/cms/src/blocks/ContentLayout.ts).
 // Columns stack on narrow screens and sit in one row from md up, never wrapping.
 import Container from '../primitives/Container.astro'
+import Card from './cells/Card.astro'
 import Image from './cells/Image.astro'
 import RichText from './cells/RichText.astro'
 import SectionHeader, { type SectionHeaderData } from './SectionHeader.astro'
@@ -17,7 +18,7 @@ interface Props {
 
 const { header, cells } = Astro.props
 // Shared cell blocks by slug. Any other slug is a site's own (./site/index.ts).
-const shared: Record<string, BlockComponent> = { richText: RichText, image: Image }
+const shared: Record<string, BlockComponent> = { richText: RichText, image: Image, card: Card }
 const spans = cellSpans((cells ?? []).map((cell) => cell.width))
 // How wide a column is, out of 24, so an image in it loads a size to match.
 const sizes = (span: number) =>

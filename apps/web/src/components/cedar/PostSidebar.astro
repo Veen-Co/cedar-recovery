@@ -3,7 +3,8 @@
 // as the homepage's PostGrid (always rendered, not a configurable block).
 // The editor-configurable `sidebar` Callout blocks still work as before,
 // rendered below these.
-import PostCard from './PostCard.astro'
+import Card from '../primitives/Card.astro'
+import { postCard } from '../../lib/cards'
 import SidebarBlockRenderer from '../blocks/SidebarBlockRenderer.astro'
 import type { Category, Post } from 'types'
 
@@ -34,7 +35,7 @@ const categories = (post.categories ?? []).filter((c): c is Category => typeof c
 			<p class="text-base tracking-[-0.24px] text-accent">You May Also Like</p>
 			<div class="flex flex-col gap-3">
 				{related.map((relatedPost) => (
-					<PostCard post={relatedPost} compact />
+					<Card {...postCard(relatedPost)} text={null} />
 				))}
 			</div>
 		</div>

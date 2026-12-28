@@ -381,6 +381,53 @@ export interface Page {
                   blockName?: string | null;
                   blockType: 'image';
                 }
+              | {
+                  width?: ('equal' | '1/4' | '1/3' | '5/12' | '1/2' | '2/3' | '3/4') | null;
+                  image?: (number | null) | Media;
+                  title: string;
+                  text?: string | null;
+                  link?: {
+                    type?: ('reference' | 'fixed' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'utility-pages';
+                          value: number | UtilityPage;
+                        } | null)
+                      | ({
+                          relationTo: 'posts';
+                          value: number | Post;
+                        } | null)
+                      | ({
+                          relationTo: 'projects';
+                          value: number | Project;
+                        } | null)
+                      | ({
+                          relationTo: 'documents';
+                          value: number | Document;
+                        } | null);
+                    fixedPage?: ('home' | 'posts' | 'projects') | null;
+                    /**
+                     * A path like /about, or a full https://, mailto: or tel: link.
+                     */
+                    url?: string | null;
+                    /**
+                     * Jump to a section: the Section ID in that section's settings.
+                     */
+                    hash?: string | null;
+                    /**
+                     * Without the ?, e.g. utm_source=nav.
+                     */
+                    query?: string | null;
+                  };
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'card';
+                }
             )[];
             section?: {
               surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
@@ -1567,6 +1614,53 @@ export interface Project {
                   blockName?: string | null;
                   blockType: 'image';
                 }
+              | {
+                  width?: ('equal' | '1/4' | '1/3' | '5/12' | '1/2' | '2/3' | '3/4') | null;
+                  image?: (number | null) | Media;
+                  title: string;
+                  text?: string | null;
+                  link?: {
+                    type?: ('reference' | 'fixed' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'utility-pages';
+                          value: number | UtilityPage;
+                        } | null)
+                      | ({
+                          relationTo: 'posts';
+                          value: number | Post;
+                        } | null)
+                      | ({
+                          relationTo: 'projects';
+                          value: number | Project;
+                        } | null)
+                      | ({
+                          relationTo: 'documents';
+                          value: number | Document;
+                        } | null);
+                    fixedPage?: ('home' | 'posts' | 'projects') | null;
+                    /**
+                     * A path like /about, or a full https://, mailto: or tel: link.
+                     */
+                    url?: string | null;
+                    /**
+                     * Jump to a section: the Section ID in that section's settings.
+                     */
+                    hash?: string | null;
+                    /**
+                     * Without the ?, e.g. utm_source=nav.
+                     */
+                    query?: string | null;
+                  };
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'card';
+                }
             )[];
             section?: {
               surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
@@ -2731,6 +2825,27 @@ export interface PagesSelect<T extends boolean = true> {
                           id?: T;
                           blockName?: T;
                         };
+                    card?:
+                      | T
+                      | {
+                          width?: T;
+                          image?: T;
+                          title?: T;
+                          text?: T;
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                hash?: T;
+                                query?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
                   };
               section?:
                 | T
@@ -3273,6 +3388,27 @@ export interface ProjectsSelect<T extends boolean = true> {
                           width?: T;
                           image?: T;
                           caption?: T;
+                          id?: T;
+                          blockName?: T;
+                        };
+                    card?:
+                      | T
+                      | {
+                          width?: T;
+                          image?: T;
+                          title?: T;
+                          text?: T;
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                hash?: T;
+                                query?: T;
+                              };
                           id?: T;
                           blockName?: T;
                         };
@@ -4075,6 +4211,53 @@ export interface Home {
                   id?: string | null;
                   blockName?: string | null;
                   blockType: 'image';
+                }
+              | {
+                  width?: ('equal' | '1/4' | '1/3' | '5/12' | '1/2' | '2/3' | '3/4') | null;
+                  image?: (number | null) | Media;
+                  title: string;
+                  text?: string | null;
+                  link?: {
+                    type?: ('reference' | 'fixed' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'utility-pages';
+                          value: number | UtilityPage;
+                        } | null)
+                      | ({
+                          relationTo: 'posts';
+                          value: number | Post;
+                        } | null)
+                      | ({
+                          relationTo: 'projects';
+                          value: number | Project;
+                        } | null)
+                      | ({
+                          relationTo: 'documents';
+                          value: number | Document;
+                        } | null);
+                    fixedPage?: ('home' | 'posts' | 'projects') | null;
+                    /**
+                     * A path like /about, or a full https://, mailto: or tel: link.
+                     */
+                    url?: string | null;
+                    /**
+                     * Jump to a section: the Section ID in that section's settings.
+                     */
+                    hash?: string | null;
+                    /**
+                     * Without the ?, e.g. utm_source=nav.
+                     */
+                    query?: string | null;
+                  };
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'card';
                 }
             )[];
             section?: {
@@ -4979,6 +5162,53 @@ export interface PostsPage {
                   blockName?: string | null;
                   blockType: 'image';
                 }
+              | {
+                  width?: ('equal' | '1/4' | '1/3' | '5/12' | '1/2' | '2/3' | '3/4') | null;
+                  image?: (number | null) | Media;
+                  title: string;
+                  text?: string | null;
+                  link?: {
+                    type?: ('reference' | 'fixed' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'utility-pages';
+                          value: number | UtilityPage;
+                        } | null)
+                      | ({
+                          relationTo: 'posts';
+                          value: number | Post;
+                        } | null)
+                      | ({
+                          relationTo: 'projects';
+                          value: number | Project;
+                        } | null)
+                      | ({
+                          relationTo: 'documents';
+                          value: number | Document;
+                        } | null);
+                    fixedPage?: ('home' | 'posts' | 'projects') | null;
+                    /**
+                     * A path like /about, or a full https://, mailto: or tel: link.
+                     */
+                    url?: string | null;
+                    /**
+                     * Jump to a section: the Section ID in that section's settings.
+                     */
+                    hash?: string | null;
+                    /**
+                     * Without the ?, e.g. utm_source=nav.
+                     */
+                    query?: string | null;
+                  };
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'card';
+                }
             )[];
             section?: {
               surface?: ('default' | 'muted' | 'dark' | 'tint') | null;
@@ -5881,6 +6111,53 @@ export interface ProjectsPage {
                   id?: string | null;
                   blockName?: string | null;
                   blockType: 'image';
+                }
+              | {
+                  width?: ('equal' | '1/4' | '1/3' | '5/12' | '1/2' | '2/3' | '3/4') | null;
+                  image?: (number | null) | Media;
+                  title: string;
+                  text?: string | null;
+                  link?: {
+                    type?: ('reference' | 'fixed' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'utility-pages';
+                          value: number | UtilityPage;
+                        } | null)
+                      | ({
+                          relationTo: 'posts';
+                          value: number | Post;
+                        } | null)
+                      | ({
+                          relationTo: 'projects';
+                          value: number | Project;
+                        } | null)
+                      | ({
+                          relationTo: 'documents';
+                          value: number | Document;
+                        } | null);
+                    fixedPage?: ('home' | 'posts' | 'projects') | null;
+                    /**
+                     * A path like /about, or a full https://, mailto: or tel: link.
+                     */
+                    url?: string | null;
+                    /**
+                     * Jump to a section: the Section ID in that section's settings.
+                     */
+                    hash?: string | null;
+                    /**
+                     * Without the ?, e.g. utm_source=nav.
+                     */
+                    query?: string | null;
+                  };
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'card';
                 }
             )[];
             section?: {
@@ -6911,6 +7188,27 @@ export interface HomeSelect<T extends boolean = true> {
                           id?: T;
                           blockName?: T;
                         };
+                    card?:
+                      | T
+                      | {
+                          width?: T;
+                          image?: T;
+                          title?: T;
+                          text?: T;
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                hash?: T;
+                                query?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
                   };
               section?:
                 | T
@@ -7335,6 +7633,27 @@ export interface PostsPageSelect<T extends boolean = true> {
                           id?: T;
                           blockName?: T;
                         };
+                    card?:
+                      | T
+                      | {
+                          width?: T;
+                          image?: T;
+                          title?: T;
+                          text?: T;
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                hash?: T;
+                                query?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
                   };
               section?:
                 | T
@@ -7756,6 +8075,27 @@ export interface ProjectsPageSelect<T extends boolean = true> {
                           width?: T;
                           image?: T;
                           caption?: T;
+                          id?: T;
+                          blockName?: T;
+                        };
+                    card?:
+                      | T
+                      | {
+                          width?: T;
+                          image?: T;
+                          title?: T;
+                          text?: T;
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                fixedPage?: T;
+                                url?: T;
+                                hash?: T;
+                                query?: T;
+                              };
                           id?: T;
                           blockName?: T;
                         };

@@ -1,4 +1,4 @@
-import type { Post, Project } from 'types'
+import type { Category, Post, Project } from 'types'
 
 import { pathFor } from './links'
 import { cardTarget } from './resource'
@@ -10,6 +10,9 @@ import { cardTarget } from './resource'
 // resource instead of the post (see cardTarget).
 export const postCard = (post: Post) => ({
   title: post.title,
+  labels: (post.categories ?? [])
+    .filter((category): category is Category => typeof category === 'object')
+    .map((category) => category.name),
   text: post.summary,
   image: post.meta?.image ?? post.hero?.image,
   ...cardTarget(post),

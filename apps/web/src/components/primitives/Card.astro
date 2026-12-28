@@ -1,8 +1,21 @@
 ---
-// One card: an optional image, a title, and text. With an href, the title is
-// the link and the whole card is clickable, so screen readers hear one short
-// link rather than the card's full text.
-import MediaImage from './MediaImage.astro'
+// Every card on the site: posts on Home, /posts, topic pages and Collection
+// Lists, Card Grid cards, Card columns (e.g. Assessments), and related posts
+// in a post's sidebar. Cedar's design, restyled from the template's plain
+// card; the props are the template's, so its blocks and lib/cards.ts work
+// unchanged.
+//
+// With an href, the title is the link and stretches over the whole card, so
+// screen readers hear one short link rather than the card's full text. The
+// arrow shows only on cards that leave the site (newTab).
+//
+// No images, for now: Cedar's cards are text only. Posts, Card Grid cards and
+// Card columns can still have one in the CMS; it just isn't shown here. To
+// show them, put back a MediaImage above the labels, using `image` and `sizes`.
+//
+// It sizes itself to its own width, not the screen's (container queries): a
+// card in a 1/4 column gets less padding and a smaller title than one in the
+// home grid, at the same screen size.
 import { newTabAttrs } from '../../lib/links'
 import { safeHref } from '../../lib/safeHref'
 
@@ -10,35 +23,63 @@ interface Props {
 	title: string
 	text?: string | null
 	image?: unknown
+	/** Short tags above the title, like a post's categories. */
+	labels?: string[]
 	href?: string
 	newTab?: boolean
 	/** Set to match the page: h3 under a section heading, h2 directly under the h1. */
 	as?: 'h2' | 'h3'
+	/** The image's width on the page, when the card isn't in a grid. */
+	sizes?: string
 }
 
-const { title, text, image, href: url, newTab = false, as: Heading = 'h3' } = Astro.props
+const { title, text, labels = [], href: url, newTab = false, as: Heading = 'h3' } = Astro.props
 const href = safeHref(url)
+const leavesSite = Boolean(href) && newTab
 ---
 
-<div class="group relative">
-	<MediaImage
-		media={image}
-		sizes="(min-width: 72rem) 22rem, (min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw"
-		cover
-		class="mb-4 aspect-video w-full rounded-lg"
-	/>
-	<Heading class="font-medium">
-		{href ? (
-			<a
-				href={href}
-				{...newTabAttrs(newTab)}
-				class="group-hover:underline after:absolute after:inset-0"
-			>
-				{title}
-			</a>
-		) : (
-			title
+<div class="@container h-full">
+	<div
+		class:list={[
+			'group relative flex h-full flex-col gap-5 rounded-xl border border-border p-6 transition @xs:gap-[29px] @xs:p-8',
+			href &&
+				'hover:border-orange-500 hover:bg-white/50 hover:shadow-[0px_4px_4px_0px_rgba(220,129,81,0.2)] has-[a:focus-visible]:border-orange-500 has-[a:focus-visible]:bg-white/50 has-[a:focus-visible]:shadow-[0px_4px_4px_0px_rgba(220,129,81,0.2)]',
+		]}
+	>
+		{(labels.length > 0 || leavesSite) && (
+			<div class="flex w-full items-center justify-between gap-4">
+				{labels.length > 0 && (
+					<ul class="flex flex-wrap items-center gap-1" aria-label="Categories">
+						{labels.map((label) => (
+							<li class="rounded-full bg-accent-subtle px-2 py-1 text-xs leading-[1.15] tracking-[-0.12px] whitespace-nowrap text-accent-subtle-foreground transition-colors group-hover:bg-orange-300">
+								{label}
+							</li>
+						))}
+					</ul>
+				)}
+				{leavesSite && (
+					<span
+						class="ml-auto shrink-0 -rotate-45 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+						aria-hidden="true"
+					>
+						<img src="/icons/arrow-up-right.svg" alt="" />
+					</span>
+				)}
+			</div>
 		)}
-	</Heading>
-	{text && <p class="mt-2 whitespace-pre-line text-muted">{text}</p>}
+		<Heading class="font-serif text-2xl leading-[1.1] tracking-[-0.48px] text-muted transition-colors group-hover:text-slate-700 @xs:text-[32px] @xs:tracking-[-0.64px]">
+			{href ? (
+				<a href={href} {...newTabAttrs(newTab)} class="outline-none after:absolute after:inset-0">
+					{title}
+				</a>
+			) : (
+				title
+			)}
+		</Heading>
+		{text && (
+			<p class="text-sm leading-[1.44] tracking-[-0.21px] whitespace-pre-line text-slate-900 transition-colors group-hover:text-slate-950">
+				{text}
+			</p>
+		)}
+	</div>
 </div>

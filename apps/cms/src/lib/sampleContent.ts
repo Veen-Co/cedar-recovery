@@ -313,6 +313,37 @@ export async function createSampleContent(payload: Payload): Promise<void> {
           ],
         },
         {
+          blockType: 'contentLayout',
+          header: {
+            eyebrow: 'Card columns',
+            heading: headline('Cards in a row'),
+            intro: 'A Content Layout column can be a card. At 1/4 each, four share one row.',
+          },
+          cells: [
+            {
+              blockType: 'card',
+              width: '1/4',
+              title: 'Opens a list',
+              text: 'Links work as on any card.',
+              link: toList('posts', ''),
+            },
+            {
+              blockType: 'card',
+              width: '1/4',
+              title: 'Opens another site',
+              text: 'In a new tab, for an outside form or PDF.',
+              link: { type: 'custom', url: 'https://example.com', newTab: true },
+            },
+            {
+              blockType: 'card',
+              width: '1/4',
+              title: 'With an image',
+              image: square,
+            },
+            { blockType: 'card', width: '1/4', title: 'Just a title' },
+          ],
+        },
+        {
           blockType: 'cardGrid',
           section: { surface: 'muted' },
           header: {
