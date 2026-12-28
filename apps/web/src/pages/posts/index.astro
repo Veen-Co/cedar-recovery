@@ -1,9 +1,21 @@
 ---
-import ListLayout from '../../layouts/ListLayout.astro'
-import { postCard } from '../../lib/cards'
-import { getPosts, getPostsPage } from '../../lib/payload'
+// Cedar's /posts: the Posts page's hero, then the same filterable grid as
+// Home (components/cedar/PostGrid.astro), then any sections the editor
+// added. The template draws a plain card list here through ListLayout.
+import Layout from '../../layouts/Layout.astro'
+import Hero from '../../components/blocks/Hero.astro'
+import PageBlockRenderer from '../../components/blocks/PageBlockRenderer.astro'
+import PostGrid from '../../components/cedar/PostGrid.astro'
+import { getPostsPage } from '../../lib/payload'
 
-const [page, posts] = await Promise.all([getPostsPage(), getPosts()])
+const page = await getPostsPage()
+const title = page.title || 'Posts'
 ---
 
-<ListLayout page={page} fallbackTitle="Posts" cards={posts.map(postCard)} />
+<Layout title={title} meta={page.meta}>
+	<Hero hero={page.hero} title={title} />
+	<main>
+		<PostGrid />
+	</main>
+	{page.layout && page.layout.length > 0 && <PageBlockRenderer blocks={page.layout} />}
+</Layout>

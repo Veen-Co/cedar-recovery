@@ -1,14 +1,20 @@
 ---
-// Homepage-only for now: not a pageBlocks entry, same as Hero. Always
-// shows every published post with client-side category filtering, rather
-// than being a configurable, reorderable block. If this needs to appear
-// on other Pages too, it should move into pageBlocks.ts instead.
+// Every published post, with client-side category filtering: on Home, under
+// the hero, and on /posts (pages/posts/index.astro), under the Posts page's
+// hero. Not a pageBlocks entry, same as Hero, so editors can't add, move or
+// remove it; it's always the main content of those two pages.
+//
+// Filter buttons only list categories that at least one published post
+// uses: one with no posts would empty the grid. A category gets a button as
+// soon as a post in it is published, with no setting to change.
 import Container from '../primitives/Container.astro'
 import { getCategories, getPosts } from '../../lib/payload'
 import Card from '../primitives/Card.astro'
 import { postCard } from '../../lib/cards'
+import { usedCategories } from '../../lib/categories'
 
-const [categories, posts] = await Promise.all([getCategories(), getPosts()])
+const [allCategories, posts] = await Promise.all([getCategories(), getPosts()])
+const categories = usedCategories(allCategories, posts)
 ---
 
 <section class="py-8">
@@ -37,7 +43,7 @@ const [categories, posts] = await Promise.all([getCategories(), getPosts()])
 						.map((c) => (typeof c === 'object' ? c.slug : ''))
 						.join(' ')}
 				>
-					<Card {...postCard(post)} />
+					<Card {...postCard(post)} as="h2" />
 				</div>
 			))}
 		</div>
