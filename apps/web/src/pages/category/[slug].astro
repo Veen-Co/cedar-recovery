@@ -3,14 +3,17 @@ import Layout from '../../layouts/Layout.astro'
 import { getCategories, getPosts } from '../../lib/payload'
 import type { Category, Post } from 'types'
 
+// A category with no published posts gets no page: it would be an empty
+// list, and search engines would still find it in the sitemap.
 export async function getStaticPaths() {
 	const categories = await getCategories()
-	return Promise.all(
+	const paths = await Promise.all(
 		categories.map(async (category) => ({
 			params: { slug: category.slug },
 			props: { category, posts: await getPosts({ categoryId: category.id }) },
 		})),
 	)
+	return paths.filter(({ props }) => props.posts.length > 0)
 }
 
 interface Props {
