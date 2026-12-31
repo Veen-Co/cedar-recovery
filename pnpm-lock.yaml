@@ -250,8 +250,8 @@ importers:
         version: 0.35.6(@types/node@22.20.8)
     devDependencies:
       '@neon/config':
-        specifier: ^1.18.1
-        version: 1.19.0
+        specifier: ^1.20.0
+        version: 1.20.0
       '@playwright/test':
         specifier: 1.66.1
         version: 1.66.1
@@ -1855,8 +1855,8 @@ packages:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6
 
-  '@neon/config@1.19.0':
-    resolution: {integrity: sha512-zGQy1v77KR0P48LiBmIw1tMEM1+LTDs7vtPxegyHipxRyvyaSr6W52N0x9FbooAKYshyr4azXhwKerdd36hGTw==}
+  '@neon/config@1.20.0':
+    resolution: {integrity: sha512-/8QA4sOigkH+JuBO2kGqR3Q/Qcd25oyHNjBZ+h2Qk/8nWx3UgYmYKP/0DO+1OUya7wmmYC3xcuUZGga3jXPaIQ==}
     engines: {node: '>=20.19.0'}
 
   '@neon/sdk@8.0.1':
@@ -7257,7 +7257,7 @@ snapshots:
       '@tybys/wasm-util': 0.10.4
     optional: true
 
-  '@neon/config@1.19.0':
+  '@neon/config@1.20.0':
     dependencies:
       '@neon/sdk': 8.0.1
       jiti: 2.7.0
