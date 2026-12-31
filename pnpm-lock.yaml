@@ -289,8 +289,8 @@ importers:
         specifier: ^3.7.8
         version: 3.7.8
       '@fontsource/spectral':
-        specifier: ^5.3.0
-        version: 5.3.1
+        specifier: ^6.0.1
+        version: 6.0.1
       '@tailwindcss/typography':
         specifier: ^0.5.20
         version: 0.5.20(tailwindcss@4.3.5)
@@ -1415,8 +1415,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource/spectral@5.3.1':
-    resolution: {integrity: sha512-WPB3I9NPvcM3JtgF7n06qC5G1xjC7DzeWHjVNSiTLZcgiO40ukGPupVPAerTYYTEM6/lPpKSD+8ate4TKsJHNw==}
+  '@fontsource/spectral@6.0.1':
+    resolution: {integrity: sha512-UEa+Bhm0DX2BV/B+cYls9jyP3zfraDS1ly1CrtCdRNkT1gB9aABgbXQC5fsok+X43Cr5nrh1UymRa4i7FzOCNg==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -6814,7 +6814,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource/spectral@5.3.1': {}
+  '@fontsource/spectral@6.0.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
